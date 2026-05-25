@@ -139,7 +139,9 @@ Index: [`samples/README.md`](samples/README.md)
 | MongoDB / PostgreSQL / Redis / Elasticsearch | As-is §2; proposed samples |
 | Lakes / queues / monitoring | To-be §2; Airflow DAG sensors |
 | Data modeling / APIs | Silver dim_card; `api_webhook_ingest.py` |
-| Qdrant / MLOps / AWS Glue | Nice-to-have column in [`docs/05-jd-data-engineer-mapping.md`](docs/05-jd-data-engineer-mapping.md) |
+| Qdrant / knowledge graphs | [`docs/06-qdrant-vector-db-and-knowledge-graphs.md`](docs/06-qdrant-vector-db-and-knowledge-graphs.md) · [`qdrant_card_upsert.py`](samples/proposed/qdrant_card_upsert.py) |
+| MLOps / LLM eval | [`docs/07-mlops-llm-evaluation.md`](docs/07-mlops-llm-evaluation.md) · [`llm_eval_harness.py`](samples/proposed/llm_eval_harness.py) |
+| AWS Glue / S3 / ADF | Nice-to-have in [`docs/05-jd-data-engineer-mapping.md`](docs/05-jd-data-engineer-mapping.md) |
 
 **Pitch (EN):**
 
@@ -156,6 +158,8 @@ Index: [`samples/README.md`](samples/README.md)
 | [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | Target platform 12–18 months |
 | [`docs/04-as-is-to-be-summary.md`](docs/04-as-is-to-be-summary.md) | One-page comparison |
 | [`docs/05-jd-data-engineer-mapping.md`](docs/05-jd-data-engineer-mapping.md) | JD ↔ portfolio |
+| [`docs/06-qdrant-vector-db-and-knowledge-graphs.md`](docs/06-qdrant-vector-db-and-knowledge-graphs.md) | Qdrant, GraphRAG, hybrid retrieval (color Mermaid) |
+| [`docs/07-mlops-llm-evaluation.md`](docs/07-mlops-llm-evaluation.md) | MLOps / LLMOps, golden set, eval metrics (color Mermaid) |
 | [`samples/`](samples/) | Engineering samples |
 | [`interview/`](interview/) | Optional interview prep (Reco Data Leader pack) |
 

@@ -19,8 +19,9 @@ Portfolio alignment for roles requiring **4+ years** data engineering / data pla
 
 | JD | Repo evidence |
 |----|---------------|
-| **Vector DB (Qdrant)** | [`rag_card_chunker.py`](../samples/proposed/rag_card_chunker.py) — metadata filters for Qdrant |
-| **MLOps / LLM eval** | To-be § AI plane — eval harness; chunker comments on golden-set regression |
+| **Vector DB (Qdrant)** | [`06-qdrant-vector-db-and-knowledge-graphs.md`](06-qdrant-vector-db-and-knowledge-graphs.md) · [`rag_card_chunker.py`](../samples/proposed/rag_card_chunker.py) · [`qdrant_card_upsert.py`](../samples/proposed/qdrant_card_upsert.py) |
+| **Knowledge graphs** | [`06-qdrant-vector-db-and-knowledge-graphs.md`](06-qdrant-vector-db-and-knowledge-graphs.md) §3 GraphRAG |
+| **MLOps / LLM eval** | [`07-mlops-llm-evaluation.md`](07-mlops-llm-evaluation.md) · [`llm_eval_harness.py`](../samples/proposed/llm_eval_harness.py) |
 | **AWS Glue, S3, Azure Data Factory** | To-be: Bronze on S3/ADLS, Glue catalog; Airflow DAG uses S3 paths (portable to ADF) |
 
 ---
