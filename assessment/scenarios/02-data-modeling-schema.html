@@ -150,6 +150,46 @@ stateDiagram-v2
     </ul>
   </section>
 
+  <section id="compare">
+    <h2>Option comparison — data modeling approach</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Polyglot: PG core + Mongo attrs + ES/Qdrant projections</small></th>
+        <th>Option 2 — Popular<br><small>PostgreSQL-only + JSONB columns</small></th>
+        <th>Option 3 — Popular<br><small>Document-first MongoDB + denormalized ES</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">ACID for Card identity &amp; versioning; Mongo handles schema-flex OEM feeds; search stores optimised per query type; clear content_hash sync boundary</td>
+        <td class="pro">Single engine ops; strong joins; simpler backup; familiar to most teams</td>
+        <td class="pro">Fast ingest of varied feeds; horizontal scale native; ES co-located docs; common in catalog/CMS startups</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">Multi-store consistency discipline; more indexes to maintain</td>
+        <td class="con">JSONB bloat at 50M SKUs; poor ES/Qdrant alignment; SCD2 + JSONB versioning messy; index bloat on attribute queries</td>
+        <td class="con">Weak relational integrity (partner→product); version history awkward; transactional Card updates harder; PG app migration required</td>
+      </tr>
+      <tr>
+        <td><strong>Multi-tenant</strong></td>
+        <td class="pro">partner_id in PG + Mongo shard key + ES routing</td>
+        <td class="neutral">Row-level OK; JSONB scans costly at scale</td>
+        <td class="neutral">Shard by partner — good; cross-partner queries hard</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ IT-channel feeds + verified Cards + RAG</td>
+        <td class="neutral">★★★ Small catalog only</td>
+        <td class="neutral">★★★ Content-heavy, weak versioning</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>OEM feeds arrive in <strong>dozens of schemas</strong> (CF1, PIM, CSV) but Cards need a <strong>stable identity and SCD2 history</strong> for trust and AI citations. PostgreSQL owns truth; MongoDB absorbs feed-specific attributes without schema migrations; ES/Qdrant are read projections — not sources. Option 2 chokes on JSONB at 50M products; Option 3 fights plugilo's existing PG app and versioning requirements.</p>
+    </div>
+  </section>
+
   <footer>
     <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
   </footer>

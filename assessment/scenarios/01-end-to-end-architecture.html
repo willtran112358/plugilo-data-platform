@@ -36,6 +36,7 @@
       <li><a href="#landscape">Platform landscape</a></li>
       <li><a href="#components">Component descriptions</a></li>
       <li><a href="#proscons">Design trade-offs</a></li>
+      <li><a href="#compare">Option comparison</a></li>
       <li><a href="#multicloud">Multi-cloud reference</a></li>
     </ol>
   </nav>
@@ -180,8 +181,48 @@ sequenceDiagram
     </p>
   </section>
 
+  <section id="compare">
+    <h2>4. Option comparison — architecture pattern</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Medallion + Kafka + PG SoT + dual search</small></th>
+        <th>Option 2 — Popular<br><small>Serverless direct-to-DB (Lambda → PG → ES)</small></th>
+        <th>Option 3 — Popular<br><small>Lakehouse-first (Databricks/Snowflake as primary)</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">Full audit trail (Bronze); decoupled search/RAG refresh; evolutionary — keeps existing PG app; contract quarantine before Gold; scales CF1 + partner feeds uniformly</td>
+        <td class="pro">Fast to ship; low ops overhead; good for &lt;1M SKUs; pay-per-invocation cost model</td>
+        <td class="pro">Strong analytics/SQL; unified batch+stream (Delta/Iceberg); mature enterprise adoption; good for BI-heavy orgs</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">Higher ops complexity; eventual search consistency; multi-store sync discipline required</td>
+        <td class="con">No immutable raw replay; tight coupling app↔search; hard GDPR erasure across stores; breaks at 10K+ writes/min</td>
+        <td class="con">OLTP latency poor for live Cards; big-bang migration risk; overkill for plugilo's ~€700K segment today; AI advisor needs low-latency PG path anyway</td>
+      </tr>
+      <tr>
+        <td><strong>Freshness</strong></td>
+        <td class="pro">P0 &lt;1h via Kafka — tiered SLO</td>
+        <td class="neutral">Minutes if sync; brittle under load</td>
+        <td class="neutral">Minutes–hours unless extra streaming layer added</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ Verified Cards + AI RAG + multi-tenant B2B</td>
+        <td class="neutral">★★★ MVP only</td>
+        <td class="neutral">★★★ Analytics-first, not ops-first</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>plugilo sells <strong>live, verified product truth</strong> across a partner network with an AI advisor — not just analytics. Option 1 preserves PostgreSQL as SoT (no app rewrite), adds Bronze for CF1/OEM audit and replay, and uses Kafka to refresh ES + Qdrant independently. Option 2 collapses under multi-tenant write spikes and GDPR; Option 3 optimises for warehouse queries plugilo doesn't prioritise yet. Phased rollout mitigates complexity.</p>
+    </div>
+  </section>
+
   <section id="multicloud">
-    <h2>4. Multi-cloud reference</h2>
+    <h2>5. Multi-cloud reference</h2>
     <div class="diagram-wrap">
       <pre class="mermaid">
 flowchart LR

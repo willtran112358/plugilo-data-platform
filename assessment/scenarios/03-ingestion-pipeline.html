@@ -137,6 +137,46 @@ sequenceDiagram
     <p>Failed Silver blocks Gold publish and Kafka emit. Search/RAG only consume <code>card.updated</code> after PostgreSQL commit — no stale partial indexes.</p>
   </section>
 
+  <section id="compare">
+    <h2>Option comparison — ingestion pattern</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Medallion Bronze→Silver→Gold + hybrid batch/event</small></th>
+        <th>Option 2 — Popular<br><small>Direct ETL to PostgreSQL (no lake layer)</small></th>
+        <th>Option 3 — Popular<br><small>Streaming-only (Kafka Streams / Flink)</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">Immutable Bronze replay; quarantine before prod; tiered batch+webhook SLAs; Gold marts for analytics/RAG; partial failure isolation per row</td>
+        <td class="pro">Minimal infra; fast initial build; Airflow/cron → PG is well understood</td>
+        <td class="pro">Sub-second latency possible; unified event log; great for high-velocity clickstream</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">More moving parts; lake storage cost</td>
+        <td class="con">No raw replay on contract change; bad rows hit prod; batch-only misses P0 &lt;1h SLA; CF1 file reprocessing painful</td>
+        <td class="con">Poor fit for SFTP/file drops; complex error quarantine; over-engineered for daily OEM catalog feeds; higher always-on cost</td>
+      </tr>
+      <tr>
+        <td><strong>Idempotency</strong></td>
+        <td class="pro">delivery_id + Bronze lineage_id replay</td>
+        <td class="neutral">Upsert keys only — no audit</td>
+        <td class="neutral">Offset-based — replay harder</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ Mixed CF1 files + partner webhooks</td>
+        <td class="neutral">★★★ Early stage only</td>
+        <td class="neutral">★★ Real-time events, not bulk catalogs</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>plugilo ingests <strong>both batch files (CF1) and real-time webhooks (Prime partners)</strong> — a hybrid pattern, not pure stream or pure batch. Bronze lets us replay when contracts change without re-requesting OEM data. Option 2 is how many teams start but fails silently on bad feeds; Option 3 is market-popular for event analytics (Uber, Netflix) but mismatched to file-heavy product syndication.</p>
+    </div>
+  </section>
+
   <footer>
     <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
   </footer>

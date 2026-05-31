@@ -115,6 +115,51 @@ th, td {
 
 th { background: var(--surface2); color: var(--accent2); }
 
+table.compare-table td,
+table.compare-table th {
+  white-space: normal;
+  vertical-align: top;
+  min-width: 140px;
+}
+
+table.compare-table th.col-chosen {
+  background: #1e3a5f;
+  color: var(--success);
+  border-bottom: 3px solid var(--success);
+}
+
+table.compare-table td.pro { color: var(--success); }
+table.compare-table td.con { color: var(--danger); }
+table.compare-table td.neutral { color: var(--muted); }
+
+.conclusion {
+  background: linear-gradient(135deg, #1a2332 0%, #1e3a5f 100%);
+  border: 1px solid var(--success);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.conclusion h3 {
+  color: var(--success);
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+
+.conclusion p { margin: 0; font-size: 0.9rem; }
+
+.option-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  margin-bottom: 0.25rem;
+}
+
+.option-label.chosen { background: var(--success); color: #0f1419; }
+.option-label.alt { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
 .pros-cons {
   display: grid;
   grid-template-columns: 1fr;

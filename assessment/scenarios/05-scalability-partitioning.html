@@ -109,6 +109,46 @@ flowchart TB
     </ul>
   </section>
 
+  <section id="compare">
+    <h2>Option comparison — scaling strategy</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Hybrid partition: PG HASH + Mongo shard + ES ILM</small></th>
+        <th>Option 2 — Popular<br><small>Vertical scale (bigger RDS/ES nodes)</small></th>
+        <th>Option 3 — Popular<br><small>Distributed SQL day-1 (CockroachDB / Vitess / Cassandra)</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">Right-size per store; evolutionary from current PG; tenant co-location via partner_id; ILM controls ES cost; proven at 50M+ with tuning</td>
+        <td class="pro">Zero architecture change; fastest short-term; works to ~5–10M rows</td>
+        <td class="pro">Horizontal write scale native; no single-node ceiling; trendy in cloud-native startups</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">Partition management; cross-partition queries need care</td>
+        <td class="con">Hard ceiling ~10M products; ES reindex downtime; cost explodes (db.r6g.16xlarge); single point of failure</td>
+        <td class="con">Full migration from PG; app query changes; ops expertise scarce; overkill before 20M rows; weaker JSON/SCD2 ergonomics</td>
+      </tr>
+      <tr>
+        <td><strong>Cost at 50M</strong></td>
+        <td class="pro">Optimised — lifecycle + hash-gated embed</td>
+        <td class="con">3–5× compute cost</td>
+        <td class="neutral">High always-on cluster cost</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ Scale-up from current stack</td>
+        <td class="neutral">★★★ Today only</td>
+        <td class="neutral">★★ Greenfield rewrite</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>plugilo is scaling from ~hundreds of thousands toward <strong>50M Cards</strong> — past vertical scale limits but not yet requiring a full distributed SQL rewrite. Hybrid partitioning lets us shard hot tenants in Mongo/ES while keeping PG migrations incremental. Option 2 is the default market choice until pain hits; Option 3 (Cockroach/Vitess) is popular in greenfield SaaS but wastes migration cost when existing PostgreSQL app logic works.</p>
+    </div>
+  </section>
+
   <footer>
     <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
   </footer>

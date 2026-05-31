@@ -120,6 +120,46 @@ sequenceDiagram
     </ul>
   </section>
 
+  <section id="compare">
+    <h2>Option comparison — sync &amp; propagation pattern</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Kafka events + content_hash + incremental index</small></th>
+        <th>Option 2 — Popular<br><small>Synchronous dual-write (app writes PG + ES together)</small></th>
+        <th>Option 3 — Popular<br><small>Nightly batch CDC / full reindex</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">Decoupled consumers; independent ES/Qdrant/Redis refresh; idempotent via hash; partial reindex; sub-minute lag for P0</td>
+        <td class="pro">Strong consistency feel; simple mental model; common in CRUD apps</td>
+        <td class="pro">Minimal streaming infra; easy to operate; standard in legacy BI stacks</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">Eventual consistency; Kafka ops; consumer idempotency required</td>
+        <td class="con">ES outage blocks writes; 3× write latency; vector embed in request path impossible; split-brain on partial failure</td>
+        <td class="con">24h stale search — breaks Prime SLA; AI advisor contradicts catalog; full reindex expensive at 50M docs</td>
+      </tr>
+      <tr>
+        <td><strong>P0 freshness</strong></td>
+        <td class="pro">&lt;1 hour achievable</td>
+        <td class="neutral">Seconds but fragile</td>
+        <td class="con">Fails SLA (&lt;24h best case)</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ Live Cards + AI RAG + shareable Stacks</td>
+        <td class="neutral">★★★ Small monolith</td>
+        <td class="con">★★ Batch-era syndication</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>plugilo promises Cards that <strong>update in real time</strong> when the source changes — and powers an AI advisor that must not cite stale products. Kafka + content_hash lets PostgreSQL commit first, then ES, Qdrant, and Redis catch up independently without blocking partner ingest. Option 2 (dual-write) is the most common shortcut in market but fails when ES or embed jobs slow down; Option 3 is how legacy PIM syndication worked — incompatible with plugilo's live network and &lt;1h Prime SLA.</p>
+    </div>
+  </section>
+
   <footer>
     <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
   </footer>

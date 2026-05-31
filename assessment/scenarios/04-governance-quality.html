@@ -108,6 +108,46 @@ flowchart LR
     </ul>
   </section>
 
+  <section id="compare">
+    <h2>Option comparison — governance approach</h2>
+    <table class="compare-table">
+      <tr>
+        <th>Criterion</th>
+        <th class="col-chosen">✓ Option 1 — Chosen<br><small>Contract-first + quarantine + OpenMetadata lineage</small></th>
+        <th>Option 2 — Popular<br><small>Observe-only (Datadog/Grafana alerts, no blocking)</small></th>
+        <th>Option 3 — Popular<br><small>Enterprise catalog (Collibra/Alation) without pipeline gates</small></th>
+      </tr>
+      <tr>
+        <td><strong>Pros</strong></td>
+        <td class="pro">Bad data never reaches Gold/search; column + pipeline lineage; GDPR erasure orchestrated; SOC 2 audit trail; dbt/GE tests in CI</td>
+        <td class="pro">Low friction for engineers; fast deploy; good for detecting anomalies post-fact</td>
+        <td class="pro">Business glossary; stewardship workflows; executive-friendly; common in Fortune 500</td>
+      </tr>
+      <tr>
+        <td><strong>Cons</strong></td>
+        <td class="con">Upfront contract authoring; quarantine ops overhead</td>
+        <td class="con">Wrong SKUs reach dealer sites before alert; AI RAG ingests stale/bad cards; reactive firefighting; no erasure automation</td>
+        <td class="con">Catalog disconnected from runtime; $100K+ licence; doesn't block bad ingest; slow to implement</td>
+      </tr>
+      <tr>
+        <td><strong>GDPR</strong></td>
+        <td class="pro">Automated tombstone → purge workflow</td>
+        <td class="con">Manual cross-store delete</td>
+        <td class="neutral">Policy docs only — no execution</td>
+      </tr>
+      <tr>
+        <td><strong>plugilo fit</strong></td>
+        <td class="pro">★★★★★ Verified source brand promise</td>
+        <td class="con">★★ Scale-up debt</td>
+        <td class="neutral">★★★ Enterprise sales, not ops</td>
+      </tr>
+    </table>
+    <div class="conclusion">
+      <h3>Conclusion — why Option 1</h3>
+      <p>plugilo's value prop is <strong>"Real data. Trusted sources."</strong> — that requires blocking bad rows before they become Cards, not alerting after dealers see wrong SKUs. Contract-first quarantine + OpenLineage gives auditability for OEM deals and GDPR without a six-figure catalog licence. Option 2 is the most common startup pattern but incompatible with AI advisor trust; Option 3 documents data but doesn't enforce it at ingest time.</p>
+    </div>
+  </section>
+
   <footer>
     <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
   </footer>
