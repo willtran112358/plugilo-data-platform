@@ -64,11 +64,40 @@ Full list: [`assessment/README.md#assumptions`](assessment/README.md#assumptions
 
 ---
 
+## Database design
+
+Multi-store schema: PostgreSQL (SoT), MongoDB (flex attributes), Elasticsearch + Qdrant (search/RAG), Redis (cache).
+
+```mermaid
+flowchart TB
+    classDef pg fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef mongo fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef es fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    classDef qd fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
+    classDef redis fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+
+    PG["PostgreSQL<br/>Partner · Product · Variant<br/>Metadata · VersionHistory"]:::pg
+    MONGO["MongoDB<br/>ProductAttributes"]:::mongo
+    ES["Elasticsearch<br/>SearchIndexDocument"]:::es
+    QD["Qdrant<br/>chunk embeddings"]:::qd
+    REDIS["Redis<br/>hot card cache"]:::redis
+
+    PG -->|"card.updated"| ES
+    PG -->|"hash changed"| QD
+    PG --> REDIS
+    PG -.-> MONGO
+```
+
+Full ERD, partitioning & tenant isolation: [`docs/08-database-design.md`](docs/08-database-design.md)
+
+---
+
 ## Repository map
 
 | Path | Purpose |
 |------|---------|
 | [`assessment/`](assessment/) | **Primary submission** — architecture doc, scenarios, API, schemas |
+| [`docs/08-database-design.md`](docs/08-database-design.md) | **Database design** — ERD, multi-store, partitioning (color Mermaid) |
 | [`docs/01-business-context.md`](docs/01-business-context.md) | plugilo / DCI business context |
 | [`docs/02-as-is-architecture.md`](docs/02-as-is-architecture.md) | Current landscape (hypothesis) |
 | [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | Extended to-be design notes |
@@ -81,6 +110,25 @@ Full list: [`assessment/README.md#assumptions`](assessment/README.md#assumptions
 
 ## Sample engineering code
 
+```mermaid
+flowchart LR
+    classDef ingest fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+    classDef transform fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    classDef store fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef ai fill:#e8eaf6,stroke:#3949ab,stroke-width:2px,color:#1a237e
+
+    WH["api_webhook_ingest"]:::ingest
+    PIPE["card_pipeline_sample"]:::transform
+    DQ["dq_contract.sql"]:::transform
+    MONGO["mongodb_feed_attributes"]:::store
+    QD["qdrant_card_upsert"]:::ai
+    CHUNK["rag_card_chunker"]:::ai
+
+    WH --> PIPE --> MONGO
+    PIPE --> DQ
+    PIPE --> QD --> CHUNK
+```
+
 | Layer | Sample |
 |-------|--------|
 | Ingest + Silver upsert | [`samples/proposed/card_pipeline_sample.py`](samples/proposed/card_pipeline_sample.py) |
@@ -90,7 +138,7 @@ Full list: [`assessment/README.md#assumptions`](assessment/README.md#assumptions
 | Qdrant sync | [`samples/proposed/qdrant_card_upsert.py`](samples/proposed/qdrant_card_upsert.py) |
 | RAG chunker | [`samples/proposed/rag_card_chunker.py`](samples/proposed/rag_card_chunker.py) |
 
-Index: [`samples/README.md`](samples/README.md)
+Pipeline diagrams & sequence: [`samples/README.md`](samples/README.md)
 
 ---
 

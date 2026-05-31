@@ -10,7 +10,7 @@ Designs the end-to-end data platform for plugilo's partner product/content inges
 | Deliverable | Location |
 |-------------|----------|
 | **Architecture document (6–10 pages)** | [`architecture-document.md`](architecture-document.md) |
-| **ERD / schema diagrams** | [Scenario 2 HTML](scenarios/02-data-modeling-schema.html) · [`schemas/product-v1.json`](schemas/product-v1.json) |
+| **ERD / schema diagrams** | [Scenario 2 HTML](scenarios/02-data-modeling-schema.html) · [`schemas/product-v1.json`](schemas/product-v1.json) · [`../docs/08-database-design.md`](../docs/08-database-design.md) |
 | **Ingestion workflow diagram** | [Scenario 3 HTML](scenarios/03-ingestion-pipeline.html) |
 | **Search indexing plan** | Architecture doc §5 · [Scenario 1 HTML](scenarios/01-end-to-end-architecture.html) |
 | **Scalability & partitioning** | [Scenario 5 HTML](scenarios/05-scalability-partitioning.html) |
