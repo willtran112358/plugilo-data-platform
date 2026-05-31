@@ -19,3 +19,10 @@ Thumbs.db
 *.pem
 credentials
 .aws/
+
+# Assessment source / temp extracts (not for submission)
+Data_Lead_Assessment.docx
+_assessment_extract.txt
+
+# Private candidate prep (not part of assessment submission)
+.private/

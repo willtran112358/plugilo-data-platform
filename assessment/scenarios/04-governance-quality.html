@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 4 — Governance &amp; Quality | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+      primaryColor: '#6366f1', secondaryColor: '#22d3ee', tertiaryColor: '#34d399', lineColor: '#64748b'
+    }});
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 4 · 1–1.5h</span>
+    <h1>Quality, Governance &amp; Observability</h1>
+    <p>Contracts, lineage, DQ metrics, GDPR &amp; retention for plugilo partner data</p>
+  </header>
+
+  <section>
+    <h2>Governance framework</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph contracts["Contract enforcement"]
+        YAML["YAML schema registry"]
+        STRICT["Strict — block Gold"]
+        WEAK["Weak — warn + tag"]
+    end
+
+    subgraph lineage["Lineage tracking"]
+        OL["OpenLineage events"]
+        COL["Column tags in catalog"]
+        PIPE["Pipeline run IDs"]
+    end
+
+    subgraph dq["Data quality dimensions"]
+        ACC["Accuracy — source match"]
+        COMP["Completeness — required fields"]
+        TIME["Timeliness — freshness SLO"]
+        CONS["Consistency — hash across stores"]
+    end
+
+    subgraph obs["Observability"]
+        DASH["Grafana dashboards"]
+        PD["PagerDuty on P0 miss"]
+        AUDIT["Audit log — SOC 2"]
+    end
+
+    YAML --> STRICT
+    YAML --> WEAK
+    STRICT --> dq
+    OL --> COL
+    dq --> DASH
+    DASH --> PD
+    AUDIT -.-> lineage
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Data quality checklist</h2>
+    <table>
+      <tr><th>Check</th><th>Rule</th><th>Severity</th><th>Action</th></tr>
+      <tr><td>Required SKU</td><td>external_sku NOT NULL</td><td>Critical</td><td>Quarantine</td></tr>
+      <tr><td>Valid EAN/GTIN</td><td>checksum pass</td><td>High</td><td>Quarantine</td></tr>
+      <tr><td>Title length</td><td>3–500 chars</td><td>Medium</td><td>Warn</td></tr>
+      <tr><td>Source URL</td><td>HTTPS + domain allowlist</td><td>High</td><td>Quarantine</td></tr>
+      <tr><td>Freshness</td><td>updated_at within tier SLO</td><td>High</td><td>Alert + block RAG P0</td></tr>
+      <tr><td>Duplicate SKU</td><td>unique per partner_id</td><td>Critical</td><td>Reject upsert</td></tr>
+      <tr><td>PII in attributes</td><td>regex scan email/phone</td><td>Critical</td><td>Mask + tag</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Monitoring &amp; metrics plan</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph metrics["Key metrics"]
+        M1["ingest_rows_total"]
+        M2["quarantine_rate"]
+        M3["freshness_pct_by_tier"]
+        M4["es_lag_seconds"]
+        M5["pipeline_sla_miss"]
+    end
+    subgraph alerts["Alert thresholds"]
+        A1["quarantine &gt; 5% — Slack"]
+        A2["P0 freshness &lt; 95% — PagerDuty"]
+        A3["DLQ depth &gt; 100 — on-call"]
+    end
+    M2 --> A1
+    M3 --> A2
+    metrics --> alerts
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>GDPR, compliance &amp; retention</h2>
+    <ul>
+      <li><strong>Erasure workflow:</strong> tombstone in PostgreSQL → purge Bronze after retention window → ES delete-by-query → Qdrant point delete → audit log</li>
+      <li><strong>Retention:</strong> Bronze 24–36 months; Silver history 7 years (B2B contract); quarantine 90 days</li>
+      <li><strong>Residency:</strong> EU partners → Azure West Europe; US → AWS us-east-1; metadata flags drive routing</li>
+      <li><strong>SOC 2:</strong> access reviews, CI/CD change control, encrypted at rest (KMS) and in transit (TLS 1.2+)</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 2 — Data Modeling &amp; Schema | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+      primaryColor: '#6366f1', secondaryColor: '#22d3ee', tertiaryColor: '#34d399', lineColor: '#64748b'
+    }});
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 2 · 1.5–2h</span>
+    <h1>Data Modeling &amp; Schema Design</h1>
+    <p>Unified Card/Product model — ERD, indexing, versioning &amp; multi-tenant isolation</p>
+  </header>
+
+  <section>
+    <h2>Domain mapping (plugilo ↔ assessment)</h2>
+    <table>
+      <tr><th>Assessment entity</th><th>plugilo domain</th><th>Primary store</th></tr>
+      <tr><td>Partner</td><td>OEM, distributor, publisher tenant</td><td>PostgreSQL</td></tr>
+      <tr><td>Product</td><td>Card (product type)</td><td>PostgreSQL + ES</td></tr>
+      <tr><td>ProductVariant</td><td>SKU / locale variant on Card</td><td>PostgreSQL</td></tr>
+      <tr><td>ProductMetadata</td><td>Card meta (source URL, verified owner)</td><td>PostgreSQL + MongoDB</td></tr>
+      <tr><td>ProductAttributes</td><td>Flexible feed attrs (category-specific)</td><td>MongoDB</td></tr>
+      <tr><td>VersionHistory</td><td>SCD2 card versions via content_hash</td><td>PostgreSQL + Silver DW</td></tr>
+      <tr><td>SearchIndexDocument</td><td>Denormalized ES/Qdrant projection</td><td>Elasticsearch / Qdrant</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Entity-relationship diagram</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+erDiagram
+    PARTNER ||--o{ PRODUCT : owns
+    PRODUCT ||--o{ PRODUCT_VARIANT : has
+    PRODUCT ||--|| PRODUCT_METADATA : describes
+    PRODUCT ||--o{ PRODUCT_ATTRIBUTES : extends
+    PRODUCT ||--o{ VERSION_HISTORY : versions
+    PRODUCT ||--o| SEARCH_INDEX_DOCUMENT : projects_to
+
+    PARTNER {
+        uuid partner_id PK
+        string tenant_id UK
+        string tier
+        string locale_default
+        jsonb contract_schema_ref
+    }
+
+    PRODUCT {
+        uuid product_id PK
+        uuid partner_id FK
+        string external_sku UK
+        string card_type
+        string content_hash
+        boolean is_active
+        timestamptz updated_at
+    }
+
+    PRODUCT_VARIANT {
+        uuid variant_id PK
+        uuid product_id FK
+        string sku UK
+        string locale
+        decimal price
+        jsonb specs
+    }
+
+    PRODUCT_METADATA {
+        uuid product_id PK
+        string source_url
+        string verified_owner_id
+        string title
+        text description
+        jsonb media_refs
+    }
+
+    PRODUCT_ATTRIBUTES {
+        string _id PK
+        uuid product_id FK
+        string attribute_namespace
+        jsonb attributes
+    }
+
+    VERSION_HISTORY {
+        uuid version_id PK
+        uuid product_id FK
+        int version_no
+        string content_hash
+        timestamptz valid_from
+        timestamptz valid_to
+        string change_reason
+    }
+
+    SEARCH_INDEX_DOCUMENT {
+        string doc_id PK
+        uuid product_id FK
+        string partner_id
+        tsvector search_text
+        vector embedding
+        jsonb facets
+    }
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>PostgreSQL indexing strategy</h2>
+    <table>
+      <tr><th>Table</th><th>Index</th><th>Purpose</th></tr>
+      <tr><td>product</td><td>(partner_id, external_sku) UNIQUE</td><td>Idempotent upsert per tenant</td></tr>
+      <tr><td>product</td><td>(partner_id, updated_at DESC)</td><td>Freshness dashboards</td></tr>
+      <tr><td>product</td><td>content_hash</td><td>Change detection for reindex</td></tr>
+      <tr><td>version_history</td><td>(product_id, valid_from DESC)</td><td>Point-in-time lookup</td></tr>
+      <tr><td>partner</td><td>tenant_id UNIQUE</td><td>API auth scope</td></tr>
+    </table>
+
+    <h3>MongoDB indexing (ProductAttributes)</h3>
+    <ul>
+      <li>Compound: <code>{ product_id: 1, attribute_namespace: 1 }</code> — unique per namespace</li>
+      <li>Partial: <code>{ "attributes.ean": 1 }</code> where EAN present — lookup by barcode</li>
+      <li>Shard key (see Scenario 5): <code>{ partner_id: 1, product_id: 1 }</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Versioning &amp; schema evolution</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Draft: partner submit
+    Draft --> Validated: contract pass
+    Validated --> Published: Silver upsert
+    Published --> Published: content_hash change
+    Published --> Tombstoned: delete / GDPR
+    Validated --> Quarantine: contract fail
+    Quarantine --> Draft: partner fix + resubmit
+      </pre>
+    </div>
+    <ul>
+      <li><strong>Versioning:</strong> SCD2 on <code>content_hash</code>; monotonic <code>version_no</code> per product</li>
+      <li><strong>Schema evolution:</strong> JSON Schema contracts per partner tier; additive fields = weak contract; breaking = strict + new contract version</li>
+      <li><strong>Multi-tenant isolation:</strong> Row-level <code>partner_id</code> + API JWT scope; MongoDB database-per-tenant for enterprise; shared cluster with partner_id prefix for SMB</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>

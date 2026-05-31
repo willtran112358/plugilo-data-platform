@@ -242,7 +242,7 @@ gantt
 | **3** | Mo 9–12 | RAG eval ≥80%; partner analytics marts |
 | **4** | Mo 12–18 | SOC 2 readiness; multi-region if needed |
 
-Chi tiết 90 ngày: [`../90-day-grow-plan.md`](../90-day-grow-plan.md)
+Chi tiết 90 ngày: [`assessment/architecture-document.md`](../assessment/architecture-document.md) §10
 
 ---
 
@@ -289,6 +289,6 @@ Chi tiết 90 ngày: [`../90-day-grow-plan.md`](../90-day-grow-plan.md)
 
 | File | Content |
 |------|---------|
-| [`03-as-is-to-be-summary.md`](03-as-is-to-be-summary.md) | 1-page compare + talking points |
-| [`../samples/card_pipeline_sample.py`](../samples/card_pipeline_sample.py) | Silver upsert + ES bulk |
-| [`../01-round2-technical-prep.md`](../01-round2-technical-prep.md) | Round 2 whiteboard |
+| [`04-as-is-to-be-summary.md`](04-as-is-to-be-summary.md) | 1-page compare + talking points |
+| [`../samples/proposed/card_pipeline_sample.py`](../samples/proposed/card_pipeline_sample.py) | Silver upsert + ES bulk |
+| [`../assessment/architecture-document.md`](../assessment/architecture-document.md) | Data Lead assessment — full architecture |

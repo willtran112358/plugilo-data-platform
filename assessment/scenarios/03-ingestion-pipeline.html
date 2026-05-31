@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 3 — Ingestion Pipeline | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+      primaryColor: '#6366f1', secondaryColor: '#22d3ee', tertiaryColor: '#34d399', lineColor: '#64748b'
+    }});
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 3 · 1.5–2h</span>
+    <h1>Ingestion Pipeline &amp; Workflow</h1>
+    <p>Bronze → Silver → Gold → search indexes — idempotency, retries &amp; failure handling</p>
+  </header>
+
+  <section>
+    <h2>End-to-end ingestion flow</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph submit["1. Partner submission"]
+        API["REST / webhook push"]
+        FILE["SFTP / S3 drop"]
+        STREAM["Optional Kafka stream"]
+    end
+
+    subgraph bronze["2. Bronze — raw"]
+        LAND["Land immutable blob"]
+        META["Attach lineage_id, ingest_ts"]
+    end
+
+    subgraph validate["3. Validation"]
+        SCH["JSON Schema contract"]
+        DEDUP["delivery_id dedup"]
+        QUAR["quarantine_feed table"]
+    end
+
+    subgraph silver["4. Silver — clean"]
+        NORM["Normalize to Card model"]
+        SCD["SCD2 version upsert"]
+        PGW["Publish to PostgreSQL"]
+    end
+
+    subgraph gold["5. Gold — curated"]
+        KPI["mart_partner_kpi"]
+        RAG["mart_rag_training"]
+        SQ["mart_search_quality"]
+    end
+
+    subgraph index["6. Indexing"]
+        EVT["card.updated event"]
+        ES["Elasticsearch bulk"]
+        QD["Qdrant embed job"]
+    end
+
+    API --> LAND
+    FILE --> LAND
+    STREAM --> LAND
+    LAND --> META --> SCH
+    SCH -->|fail| QUAR
+    SCH -->|pass| DEDUP --> NORM --> SCD
+    SCD --> PGW
+    SCD --> gold
+    PGW --> EVT
+    EVT --> ES
+    EVT --> QD
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Scheduled vs event-triggered</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph batch["Scheduled — Airflow"]
+        CRON["Daily full feed<br/>P2 partners"]
+        DELTA["Hourly delta<br/>P1 partners"]
+    end
+    subgraph event["Event-triggered"]
+        WH["Webhook card.upsert<br/>P0 Prime"]
+        CDC["CDC from PostgreSQL<br/>app edits"]
+    end
+    batch --> BR2["Bronze"]
+    event --> BR2
+    BR2 --> SL["Silver DAG"]
+      </pre>
+    </div>
+    <table>
+      <tr><th>Trigger</th><th>Partner tier</th><th>SLA to search</th></tr>
+      <tr><td>Webhook / stream</td><td>P0 Prime</td><td>&lt; 1 hour</td></tr>
+      <tr><td>Hourly delta DAG</td><td>P1</td><td>&lt; 6 hours</td></tr>
+      <tr><td>Daily batch</td><td>P2</td><td>&lt; 24 hours</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Error detection, retry &amp; idempotency</h2>
+    <ul>
+      <li><strong>Idempotency key:</strong> <code>(partner_id, delivery_id)</code> for webhooks; <code>(partner_id, external_sku, content_hash)</code> for upserts</li>
+      <li><strong>Retry:</strong> Exponential backoff (3 attempts) on transient S3/DB errors; dead-letter queue after max retries</li>
+      <li><strong>Partial failure:</strong> Batch files split by row; good rows commit, bad rows → quarantine with row-level error JSON</li>
+      <li><strong>Recovery:</strong> Replay from Bronze by <code>lineage_id</code>; no re-fetch from partner required</li>
+    </ul>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant W as Webhook
+    participant H as Handler
+    participant Q as Quarantine
+    participant S as Silver
+    participant D as DLQ
+
+    W->>H: delivery_id + payload
+    H->>H: dedup check
+    alt duplicate
+        H-->>W: 200 duplicate
+    else new
+        H->>S: validate + transform
+        alt row errors
+            S->>Q: quarantine rows + alert
+        else infra fail
+            S->>D: retry / DLQ
+        else success
+            S-->>W: 202 accepted
+        end
+    end
+      </pre>
+    </div>
+    <h3>Downstream impact</h3>
+    <p>Failed Silver blocks Gold publish and Kafka emit. Search/RAG only consume <code>card.updated</code> after PostgreSQL commit — no stale partial indexes.</p>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>

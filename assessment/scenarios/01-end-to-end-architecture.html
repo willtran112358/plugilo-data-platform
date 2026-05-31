@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 1 — End-to-End Data Architecture | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#6366f1',
+        primaryTextColor: '#1e293b',
+        primaryBorderColor: '#4f46e5',
+        secondaryColor: '#22d3ee',
+        tertiaryColor: '#34d399',
+        lineColor: '#64748b',
+        fontSize: '14px'
+      },
+      flowchart: { htmlLabels: true, curve: 'basis' }
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 1 · 2h</span>
+    <h1>End-to-End Data Architecture</h1>
+    <p>plugilo multi-tenant content platform — ingestion, medallion lake, search, events &amp; orchestration</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#landscape">Platform landscape</a></li>
+      <li><a href="#components">Component descriptions</a></li>
+      <li><a href="#proscons">Design trade-offs</a></li>
+      <li><a href="#multicloud">Multi-cloud reference</a></li>
+    </ol>
+  </nav>
+
+  <section id="landscape">
+    <h2>1. Platform landscape</h2>
+    <p>
+      plugilo aggregates certified product and content data from OEM partners, publishers, marketplaces,
+      and user-generated Cards. The target architecture uses a <strong>medallion lake</strong> (Bronze → Silver → Gold),
+      an <strong>event bus</strong> for change propagation, and <strong>dual search</strong> (Elasticsearch + Qdrant)
+      while keeping PostgreSQL as the operational system of record for Cards and Stacks.
+    </p>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph sources["Data Sources"]
+        OEM["OEM / PIM APIs"]
+        CF1["Content Factory 1<br/>feeds &amp; QC"]
+        PUB["Publishers / marketplaces"]
+        UGC["User Cards &amp; Stacks"]
+    end
+
+    subgraph ingest["Ingestion Plane"]
+        GW["API Gateway<br/>REST + webhook + SFTP"]
+        VAL["Schema validator<br/>contract v1"]
+        AF["Airflow / MWAA<br/>batch orchestration"]
+        KF["Kafka / Event Hubs<br/>card.updated"]
+    end
+
+    subgraph lake["Medallion Data Platform"]
+        BR["Bronze S3/ADLS<br/>immutable raw"]
+        SV["Silver DW<br/>conformed Card graph"]
+        GD["Gold marts<br/>partner KPI, RAG exports"]
+        CAT["Catalog + lineage<br/>OpenMetadata / Glue"]
+    end
+
+    subgraph serve["Serving Stores"]
+        PG["PostgreSQL<br/>Cards, partners, ACL"]
+        MONGO["MongoDB<br/>flex attributes, feeds"]
+        ES["Elasticsearch<br/>keyword search"]
+        QD["Qdrant<br/>semantic / RAG"]
+    end
+
+    subgraph gov["Governance &amp; Ops"]
+        DQ["DQ contracts + quarantine"]
+        OBS["Freshness SLO + FinOps"]
+        GDPR["Erasure orchestrator"]
+    end
+
+    OEM --> GW
+    CF1 --> AF
+    PUB --> GW
+    UGC --> GW
+    GW --> VAL --> BR
+    AF --> BR
+    BR --> SV --> GD
+    SV --> PG
+    SV --> MONGO
+    SV --> KF
+    KF --> ES
+    KF --> QD
+    GD --> CAT
+    DQ -.-> SV
+    OBS -.-> AF
+    GDPR -.-> BR
+    GDPR -.-> ES
+    GDPR -.-> QD
+      </pre>
+    </div>
+  </section>
+
+  <section id="components">
+    <h2>2. Component descriptions</h2>
+    <table>
+      <tr><th>Component</th><th>Role</th><th>Technology</th></tr>
+      <tr><td>Ingestion endpoints</td><td>Partner push (API/webhook), file drop (SFTP/S3), optional stream</td><td>API Gateway + Lambda/Functions</td></tr>
+      <tr><td>Bronze landing</td><td>Immutable raw payloads, partitioned by source/date</td><td>S3 / ADLS Gen2 Parquet+JSONL</td></tr>
+      <tr><td>Silver transform</td><td>Normalize to unified Card/Product model, SCD2 versioning</td><td>dbt + Spark/Glue on Silver tables</td></tr>
+      <tr><td>Gold curation</td><td>Partner KPIs, search quality, RAG training exports</td><td>Redshift / Synapse / Iceberg</td></tr>
+      <tr><td>Metadata services</td><td>Schema registry, lineage, PII tags</td><td>OpenMetadata + Glue Catalog</td></tr>
+      <tr><td>Event bus</td><td>card.updated, card.deleted, index.requested</td><td>Kafka (MSK) / Azure Event Hubs</td></tr>
+      <tr><td>Search indexing</td><td>Keyword + vector from same content_hash</td><td>ES + Qdrant consumers</td></tr>
+      <tr><td>Orchestration</td><td>Batch DAGs, SLA sensors, backfill</td><td>Airflow (MWAA / Composer)</td></tr>
+    </table>
+
+    <h3>Card update sequence</h3>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant P as Partner / CF1
+    participant I as Ingest API
+    participant B as Bronze
+    participant S as Silver
+    participant K as Kafka
+    participant PG as PostgreSQL
+    participant ES as Elasticsearch
+    participant V as Qdrant
+
+    P->>I: certified product payload
+    I->>B: land raw + lineage_id
+    I->>S: validate contract
+    alt contract fail
+        S-->>I: quarantine + alert
+    else pass
+        S->>PG: upsert Card (SoT)
+        S->>K: card.updated
+        K->>ES: incremental index
+        K->>V: re-embed if hash changed
+    end
+      </pre>
+    </div>
+  </section>
+
+  <section id="proscons">
+    <h2>3. Design trade-offs</h2>
+    <div class="pros-cons">
+      <div class="card pro">
+        <h4>Pros — chosen design</h4>
+        <ul>
+          <li>Medallion separates raw audit from conformed truth</li>
+          <li>Event bus decouples OLTP from search/RAG refresh</li>
+          <li>PostgreSQL SoT avoids big-bang rewrite of plugilo app</li>
+          <li>Contract-first ingestion blocks bad data before Gold</li>
+          <li>Dual cloud reference (AWS/Azure) fits DCI EU + plugilo US</li>
+        </ul>
+      </div>
+      <div class="card con">
+        <h4>Cons / mitigations</h4>
+        <ul>
+          <li>Operational complexity → phased rollout (90d foundation)</li>
+          <li>Eventual consistency in search → freshness SLOs by tier</li>
+          <li>Lake storage cost → lifecycle policies on Bronze</li>
+          <li>Multi-store sync → content_hash as single change detector</li>
+        </ul>
+      </div>
+    </div>
+    <p>
+      <span class="tag">Freshness P0 &lt; 1h</span>
+      <span class="tag">P1 &lt; 6h</span>
+      <span class="tag">P2 &lt; 24h</span>
+      <span class="tag">tenant_id everywhere</span>
+    </p>
+  </section>
+
+  <section id="multicloud">
+    <h2>4. Multi-cloud reference</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    subgraph aws["AWS — primary US scale"]
+        S3["S3 Bronze/Gold"]
+        MSK["MSK Kafka"]
+        MWAA["MWAA Airflow"]
+        OS["OpenSearch"]
+    end
+    subgraph azure["Azure — EU / DCI alignment"]
+        ADLS["ADLS Gen2"]
+        EH["Event Hubs"]
+        ADF["Data Factory"]
+        CS["Cognitive Search"]
+    end
+    subgraph portable["Portable layer"]
+        DBT["dbt models"]
+        OM["OpenMetadata"]
+        PG2["PostgreSQL"]
+    end
+    S3 --- DBT
+    ADLS --- DBT
+    MSK --- PG2
+    EH --- PG2
+      </pre>
+    </div>
+    <p>Portable dbt + OpenMetadata + PostgreSQL allow either cloud; pick one primary per region with cross-region replication for DR only.</p>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>

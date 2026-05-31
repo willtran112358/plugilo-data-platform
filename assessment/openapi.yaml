@@ -1,0 +1,368 @@
+openapi: 3.0.3
+info:
+  title: plugilo Data Access API
+  description: Internal APIs for product metadata, versions, attributes, and indexing status
+  version: 1.0.0
+  contact:
+    name: plugilo Data Platform
+servers:
+  - url: https://data-api.plugilo.internal/v1
+    description: Internal production
+security:
+  - bearerAuth: []
+paths:
+  /products/{product_id}:
+    get:
+      summary: Get product metadata
+      operationId: getProduct
+      tags: [Products]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - name: include
+          in: query
+          schema:
+            type: string
+            example: variants,metadata,attributes
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /products/{product_id}/versions:
+    get:
+      summary: List version history
+      operationId: listProductVersions
+      tags: [Versions]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: valid_at
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: content_hash
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Version list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionListResponse'
+  /products/{product_id}/attributes:
+    get:
+      summary: Get product attributes
+      operationId: getProductAttributes
+      tags: [Attributes]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+        - name: namespace
+          in: query
+          schema:
+            type: string
+        - name: keys
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Attributes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributesResponse'
+  /products/{product_id}/index-status:
+    get:
+      summary: Get indexing status
+      operationId: getIndexStatus
+      tags: [Indexing]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Index status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndexStatusResponse'
+    post:
+      summary: Trigger reindex (admin)
+      operationId: triggerReindex
+      tags: [Indexing]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReindexRequest'
+      responses:
+        '202':
+          description: Reindex accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReindexResponse'
+  /partners/{partner_id}/products:
+    get:
+      summary: List partner products
+      operationId: listPartnerProducts
+      tags: [Partners]
+      parameters:
+        - name: partner_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - name: updated_at__gte
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ProductId:
+      name: product_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+    PageSize:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        default: 50
+        maximum: 200
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_count:
+          type: integer
+        next_cursor:
+          type: string
+          nullable: true
+    Product:
+      type: object
+      properties:
+        product_id:
+          type: string
+          format: uuid
+        partner_id:
+          type: string
+        external_sku:
+          type: string
+        card_type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        source_url:
+          type: string
+          format: uri
+        verified_owner_id:
+          type: string
+        content_hash:
+          type: string
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+        version_no:
+          type: integer
+    ProductResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Product'
+    Version:
+      type: object
+      properties:
+        version_id:
+          type: string
+          format: uuid
+        version_no:
+          type: integer
+        content_hash:
+          type: string
+        valid_from:
+          type: string
+          format: date-time
+        valid_to:
+          type: string
+          format: date-time
+          nullable: true
+        change_reason:
+          type: string
+        lineage_id:
+          type: string
+    VersionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Version'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    AttributesResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            product_id:
+              type: string
+              format: uuid
+            namespaces:
+              type: array
+              items:
+                type: object
+                properties:
+                  attribute_namespace:
+                    type: string
+                  attributes:
+                    type: object
+                  updated_at:
+                    type: string
+                    format: date-time
+    IndexStatusResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            product_id:
+              type: string
+              format: uuid
+            source:
+              type: object
+              properties:
+                content_hash:
+                  type: string
+                updated_at:
+                  type: string
+                  format: date-time
+            elasticsearch:
+              $ref: '#/components/schemas/IndexTargetStatus'
+            qdrant:
+              $ref: '#/components/schemas/IndexTargetStatus'
+            freshness_tier:
+              type: string
+              enum: [P0, P1, P2]
+            within_slo:
+              type: boolean
+    IndexTargetStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [synced, pending, stale, missing, error]
+        content_hash:
+          type: string
+        indexed_at:
+          type: string
+          format: date-time
+        lag_seconds:
+          type: integer
+    ReindexRequest:
+      type: object
+      required: [targets, reason]
+      properties:
+        targets:
+          type: array
+          items:
+            type: string
+            enum: [elasticsearch, qdrant]
+        reason:
+          type: string
+    ReindexResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            job_id:
+              type: string
+            status:
+              type: string
+            estimated_completion_seconds:
+              type: integer
+    ProductListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        pagination:
+          $ref: '#/components/schemas/Pagination'

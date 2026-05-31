@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 6 — Sync &amp; Change Propagation | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+      primaryColor: '#6366f1', secondaryColor: '#22d3ee', tertiaryColor: '#34d399', lineColor: '#64748b'
+    }});
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 6 · 45–60min</span>
+    <h1>Data Synchronization &amp; Change Propagation</h1>
+    <p>Frequent updates, conflict resolution, reindexing &amp; downstream sync</p>
+  </header>
+
+  <section>
+    <h2>Event-driven change propagation</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph detect["Change detection"]
+        HASH["content_hash diff"]
+        CDC["PostgreSQL CDC<br/>Debezium / DMS"]
+        WH["Partner webhook"]
+    end
+
+    subgraph bus["Event bus — Kafka"]
+        CU["card.updated"]
+        CD["card.deleted"]
+        IR["index.requested"]
+    end
+
+    subgraph consumers["Downstream consumers"]
+        ES["ES indexer<br/>incremental bulk"]
+        QD["Qdrant embedder<br/>hash-gated"]
+        API["Read API cache<br/>Redis invalidate"]
+        RAG["AI advisor<br/>context refresh"]
+    end
+
+    HASH --> CU
+    CDC --> CU
+    WH --> CU
+    CU --> ES
+    CU --> QD
+    CU --> API
+    CU --> RAG
+    CD --> ES
+    CD --> QD
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Conflict resolution</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TD
+    A["Two updates same SKU"] --> B{"Same content_hash?"}
+    B -->|yes| C["Idempotent no-op"]
+    B -->|no| D{"Compare source_ts + priority"}
+    D --> E["Partner certified &gt; user edit"]
+    D --> F["Latest timestamp wins<br/>if equal priority"]
+    E --> G["Write winner to Silver + PG"]
+    F --> G
+    G --> H["Emit single card.updated"]
+      </pre>
+    </div>
+    <table>
+      <tr><th>Conflict type</th><th>Resolution</th></tr>
+      <tr><td>Duplicate webhook</td><td>delivery_id dedup — ignore</td></tr>
+      <tr><td>Concurrent SKU edit</td><td>Optimistic lock on version_no; retry loser</td></tr>
+      <tr><td>CF1 vs partner API</td><td>Certified source priority + manual override queue</td></tr>
+      <tr><td>Delete vs update race</td><td>Tombstone wins if delete_ts &gt; update_ts</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Reindexing strategies</h2>
+    <ul>
+      <li><strong>Incremental (default):</strong> Kafka consumer upserts single doc by product_id — sub-minute lag</li>
+      <li><strong>Partial reindex:</strong> partner_id scope when schema mapping changes — alias swap</li>
+      <li><strong>Full reindex:</strong> new index version (cards-v2) + reindex API + alias cutover — maintenance window</li>
+      <li><strong>Vector reindex:</strong> only when content_hash changes; batch embed with rate limiting</li>
+    </ul>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+sequenceDiagram
+    participant K as Kafka
+    participant I as Indexer
+    participant ES as Elasticsearch
+    participant A as Alias cards-search
+
+    Note over I,ES: Zero-downtime full reindex
+    I->>ES: bulk to cards-v2-new
+    I->>ES: verify doc count + sample queries
+    I->>A: atomic alias swap v1 → v2
+    I->>ES: delete old index after 7d
+      </pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Downstream sync guarantees</h2>
+    <p>
+      <span class="tag">At-least-once delivery</span>
+      <span class="tag">Idempotent consumers</span>
+      <span class="tag">content_hash idempotency</span>
+    </p>
+    <ul>
+      <li>PostgreSQL commit is the consistency boundary — events emitted after txn</li>
+      <li>Consumers track offset + last_applied_hash to skip redundant work</li>
+      <li>Redis cache TTL 5–15 min for hot Cards; invalidate on card.updated</li>
+      <li>Public API serves from PostgreSQL + ES fallback with stale-while-revalidate header</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>

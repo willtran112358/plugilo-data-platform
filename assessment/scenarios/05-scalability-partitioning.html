@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 5 — Scalability &amp; Partitioning | plugilo</title>
+  <link rel="stylesheet" href="_shared-styles.css">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+      primaryColor: '#6366f1', secondaryColor: '#22d3ee', tertiaryColor: '#34d399', lineColor: '#64748b'
+    }});
+  </script>
+</head>
+<body>
+  <header>
+    <span class="badge">SCENARIO 5 · 1h</span>
+    <h1>Scalability, Partitioning &amp; Storage</h1>
+    <p>50M+ products, high write throughput, read-heavy search — cost-optimised storage</p>
+  </header>
+
+  <section>
+    <h2>Scale targets</h2>
+    <table>
+      <tr><th>Dimension</th><th>Target (18m horizon)</th><th>Strategy</th></tr>
+      <tr><td>Products / Cards</td><td>50M+ active</td><td>Partition by partner_id; tiered freshness</td></tr>
+      <tr><td>Write throughput</td><td>10K upserts/min peak</td><td>Kafka buffering + bulk ES</td></tr>
+      <tr><td>Search QPS</td><td>5K+ read-heavy</td><td>ES replicas, Redis hot cache</td></tr>
+      <tr><td>Storage</td><td>Petabyte-class Bronze</td><td>S3 IA/Glacier lifecycle</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>PostgreSQL partitioning plan</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    ROOT["product — partitioned table"]
+    P0["partition partner_hash_0<br/>~5M rows"]
+    P1["partition partner_hash_1"]
+    PN["partition partner_hash_N<br/>LIST/HASH by partner_id"]
+
+    ROOT --> P0
+    ROOT --> P1
+    ROOT --> PN
+
+    VH["version_history<br/>RANGE by valid_from monthly"]
+      </pre>
+    </div>
+    <ul>
+      <li><strong>product:</strong> HASH(partner_id) → 64 partitions; local index on (external_sku)</li>
+      <li><strong>version_history:</strong> RANGE(valid_from) monthly; detach &gt; 24m to cold storage</li>
+      <li><strong>Connection pooling:</strong> PgBouncer transaction mode; read replicas for analytics</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>MongoDB sharding plan</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart LR
+    MONGOS["mongos router"]
+    S1["Shard 1<br/>partner_id A–M"]
+    S2["Shard 2<br/>partner_id N–Z"]
+    CFG["config servers"]
+
+    MONGOS --> S1
+    MONGOS --> S2
+    CFG -.-> MONGOS
+      </pre>
+    </div>
+    <ul>
+      <li><strong>Shard key:</strong> <code>{ partner_id: 1, product_id: 1 }</code> — even distribution, targetable queries</li>
+      <li><strong>Enterprise:</strong> dedicated shard per large OEM (&gt;5M SKUs)</li>
+      <li><strong>Indexes:</strong> compound on product_id + attribute_namespace; avoid scatter-gather on unsharded keys</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Elasticsearch index strategy</h2>
+    <div class="diagram-wrap">
+      <pre class="mermaid">
+flowchart TB
+    subgraph ilm["Index Lifecycle Management"]
+        HOT["Hot — 7d<br/>3 primary shards, 2 replicas"]
+        WARM["Warm — 30d<br/>shrink to 1 shard"]
+        COLD["Cold — 90d<br/>searchable snapshots"]
+        DEL["Delete tombstoned"]
+    end
+    HOT --> WARM --> COLD --> DEL
+      </pre>
+    </div>
+    <table>
+      <tr><th>Setting</th><th>Value</th><th>Rationale</th></tr>
+      <tr><td>Index pattern</td><td>cards-v1-{partner_tier}-{yyyy.MM}</td><td>ILM rollover by size/time</td></tr>
+      <tr><td>Shards per index</td><td>3 primary (hot), target 20–40GB/shard</td><td>Balance parallelism vs overhead</td></tr>
+      <tr><td>Routing</td><td>partner_id</td><td>Co-locate tenant docs</td></tr>
+      <tr><td>Aliases</td><td>cards-search-read / cards-search-write</td><td>Zero-downtime reindex</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Storage cost optimisation</h2>
+    <ul>
+      <li>Bronze: S3 Intelligent-Tiering; Parquet + Snappy; partition pruning in Athena</li>
+      <li>Embeddings: re-compute only on content_hash change (~70% cost reduction vs full re-embed)</li>
+      <li>ES: forcemerge warm indices; drop unused keyword fields from older tiers</li>
+      <li>FinOps target: −15% $/1M card updates within 12 months</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a href="../README.md">Assessment index</a> · plugilo Data Lead Technical Assessment
+  </footer>
+</body>
+</html>
