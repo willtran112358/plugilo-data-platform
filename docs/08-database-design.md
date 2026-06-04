@@ -263,7 +263,8 @@ stateDiagram-v2
 
 | File | Content |
 |------|---------|
-| [`assessment/scenarios/02-data-modeling-schema.html`](../assessment/scenarios/02-data-modeling-schema.html) | Interactive ERD scenario |
+| [`assessment/scenarios/02-data-modeling-schema.md`](../assessment/scenarios/02-data-modeling-schema.md) | ERD scenario (GitHub Mermaid) |
+| [`assessment/schemas/README.md`](../assessment/schemas/README.md) | Schema hub on GitHub |
 | [`assessment/schemas/product-v1.json`](../assessment/schemas/product-v1.json) | Ingest JSON Schema |
 | [`samples/proposed/dq_contract.sql`](../samples/proposed/dq_contract.sql) | SQL contract tests |
 | [`samples/proposed/mongodb_feed_attributes.py`](../samples/proposed/mongodb_feed_attributes.py) | MongoDB upsert sample |

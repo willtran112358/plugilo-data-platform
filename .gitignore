@@ -23,6 +23,7 @@ credentials
 # Assessment source / temp extracts (not for submission)
 Data_Lead_Assessment.docx
 _assessment_extract.txt
+_extract_scenarios.py
 
 # Private candidate prep (not part of assessment submission)
 .private/

@@ -1,30 +1,38 @@
 <p align="center">
-  <img src="docs/assets/plugilo-hero-banner.svg" alt="plugilo — Data Platform Architecture" width="720"/>
+  <img src="docs/assets/product/hero-section.webp" alt="plugilo" width="720"/>
 </p>
 
-# plugilo — Data Platform Architecture (Data Lead Assessment)
+# plugilo — Data Platform Architecture
 
-**Technical assessment submission** for plugilo Data Lead role — scalable multi-tenant data platform for partner product/content ingestion, Cards, search, and AI downstream services.
+Scalable multi-tenant data platform for partner product/content ingestion, **Cards**, **Stacks**, search, and AI downstream services.
 
 | Meta | Value |
 |------|-------|
 | **Product** | [plugilo.com](https://www.plugilo.com) — Cards, Stacks, verified source content network |
-| **Assessment** | Data Lead Technical Assessment (8–10h) |
 | **Stack (hypothesis)** | PostgreSQL, MongoDB, Redis, Elasticsearch, Qdrant, Kafka, S3 |
 
-<p align="center">
-  <img src="docs/assets/product/hero-section.webp" alt="plugilo product — Save anything, share with anyone" width="640"/>
-</p>
-
-> **For CTO / Product / Ops:** Start with [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) — product screenshots, static diagrams, and **why** for each pipeline step (GitHub-safe assets, no hotlinks).
+**Deep dive:** [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) — product screenshots, pipeline *why* per step.
 
 ---
 
 ## Proposed solution at a glance
 
-<p align="center">
-  <img src="docs/assets/data-platform-8-steps.svg" alt="Eight-step proposed data platform" width="800"/>
-</p>
+```mermaid
+flowchart LR
+    classDef s1 fill:#fee2e2,stroke:#dc2626,color:#991b1b
+    classDef s2 fill:#ffedd5,stroke:#ea580c,color:#9a3412
+    classDef s3 fill:#fef9c3,stroke:#ca8a04,color:#854d0e
+    classDef s4 fill:#dbeafe,stroke:#2563eb,color:#1e40af
+    classDef s5 fill:#e0e7ff,stroke:#4f46e5,color:#3730a3
+    classDef s6 fill:#f3e8ff,stroke:#9333ea,color:#6b21a8
+    classDef s7 fill:#dcfce7,stroke:#16a34a,color:#166534
+    classDef s8 fill:#fce7f3,stroke:#db2777,color:#9d174d
+
+    B1["1 Bronze"]:::s1 --> B2["2 Contract"]:::s2 --> B3["3 Silver"]:::s3 --> B4["4 PostgreSQL"]:::s4
+    B4 --> B5["5 Kafka"]:::s5 --> B6["6 ES + Qdrant"]:::s6
+    B3 --> B7["7 Gold"]:::s7
+    B1 --> B8["8 Governance"]:::s8
+```
 
 | # | Step | Why (one line) |
 |---|------|----------------|
@@ -37,27 +45,39 @@
 | ⑦ | Gold marts | Prime KPIs, embed attribution, RAG exports |
 | ⑧ | Governance | GDPR + SLO + FinOps for enterprise OEM |
 
-<p align="center">
-  <img src="docs/assets/card-change-propagation.svg" alt="Card change propagation" width="720"/>
-</p>
+### Card change propagation
 
-Full narrative + plugilo.com journey mapping: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md)
+```mermaid
+flowchart TB
+    CARD["Card<br/>content_hash"]
+    PG["PostgreSQL<br/>SoT"]
+    KF["Kafka<br/>card.updated"]
+    ES["Elasticsearch"]
+    QD["Qdrant"]
+    RD["Redis cache"]
+
+    CARD --> PG
+    PG --> KF
+    KF --> ES
+    KF --> QD
+    KF --> RD
+```
+
+Full narrative: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md)
 
 ---
 
-## Assessment deliverables
-
-All primary submission artifacts live in [`assessment/`](assessment/):
+## Deliverables
 
 | Deliverable | Link |
 |-------------|------|
-| Architecture document (6–10 pages) | [`assessment/architecture-document.md`](assessment/architecture-document.md) |
-| 6 scenario diagrams (HTML + Mermaid) | [`assessment/scenarios/`](assessment/scenarios/) |
-| ERD / JSON schemas | [`assessment/schemas/`](assessment/schemas/) |
+| Architecture document | [`assessment/architecture-document.md`](assessment/architecture-document.md) |
+| **6 scenario diagrams (GitHub Mermaid)** | [`assessment/scenarios/README.md`](assessment/scenarios/README.md) |
+| **ERD / JSON schemas (GitHub)** | [`assessment/schemas/README.md`](assessment/schemas/README.md) |
 | API specifications + OpenAPI | [`assessment/api-specifications.md`](assessment/api-specifications.md) |
-| Assessment README & assumptions | [`assessment/README.md`](assessment/README.md) |
+| Assumptions | [`assessment/README.md`](assessment/README.md) |
 
-**View diagrams:** Open any `assessment/scenarios/*.html` file in a browser (mobile-friendly, colour-coded Mermaid). **GitHub-safe static visuals:** [`docs/assets/`](docs/assets/) (SVG + bundled product images).
+Optional: open `assessment/scenarios/*.html` locally for colour-themed Mermaid (CDN).
 
 ---
 
@@ -83,8 +103,6 @@ flowchart LR
     KF --> QD["Qdrant"]
 ```
 
-Detail: [`assessment/architecture-document.md`](assessment/architecture-document.md) · Deep dive: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md)
-
 ---
 
 ## Product → platform (plugilo.com)
@@ -101,9 +119,30 @@ Detail: [`assessment/architecture-document.md`](assessment/architecture-document
   <img src="docs/assets/product/step-3-stack.webp" alt="Stack it" width="280"/>
 </p>
 
-<p align="center">
-  <img src="docs/assets/multi-store-roles.svg" alt="Multi-store roles" width="700"/>
-</p>
+### Multi-store roles
+
+```mermaid
+flowchart TB
+    classDef pg fill:#dbeafe,stroke:#2563eb
+    classDef mongo fill:#dcfce7,stroke:#16a34a
+    classDef es fill:#ffedd5,stroke:#ea580c
+    classDef qd fill:#f3e8ff,stroke:#9333ea
+    classDef redis fill:#fee2e2,stroke:#dc2626
+    classDef s3 fill:#fef9c3,stroke:#ca8a04
+
+    PG["PostgreSQL<br/>ACID Cards"]:::pg
+    MONGO["MongoDB<br/>flex attributes"]:::mongo
+    ES["Elasticsearch<br/>keyword search"]:::es
+    QD["Qdrant<br/>RAG"]:::qd
+    REDIS["Redis<br/>hot cache"]:::redis
+    BRZ["S3 Bronze<br/>immutable"]:::s3
+
+    BRZ --> PG
+    PG --> ES
+    PG --> QD
+    PG --> REDIS
+    PG -.-> MONGO
+```
 
 ---
 
@@ -143,7 +182,7 @@ flowchart TB
     PG -.-> MONGO
 ```
 
-Full ERD, partitioning & tenant isolation: [`docs/08-database-design.md`](docs/08-database-design.md)
+Full ERD: [`docs/08-database-design.md`](docs/08-database-design.md) · [`assessment/schemas/README.md`](assessment/schemas/README.md)
 
 ---
 
@@ -151,16 +190,13 @@ Full ERD, partitioning & tenant isolation: [`docs/08-database-design.md`](docs/0
 
 | Path | Purpose |
 |------|---------|
-| [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) | **CTO/Product deep dive** — screenshots, why per step, stakeholder map |
-| [`docs/assets/`](docs/assets/) | SVG diagrams + plugilo.com product images (GitHub-safe) |
-| [`assessment/`](assessment/) | **Primary submission** — architecture doc, scenarios, API, schemas |
-| [`docs/08-database-design.md`](docs/08-database-design.md) | Database design — ERD, multi-store, partitioning (color Mermaid) |
+| [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) | Product journey + why per pipeline step |
+| [`docs/assets/`](docs/assets/) | Product screenshots + reference SVGs |
+| [`assessment/scenarios/`](assessment/scenarios/) | **6 scenarios — Markdown + Mermaid on GitHub** |
+| [`assessment/schemas/`](assessment/schemas/) | **ERD + product-v1.json on GitHub** |
+| [`docs/08-database-design.md`](docs/08-database-design.md) | Full database design |
 | [`docs/01-business-context.md`](docs/01-business-context.md) | plugilo / DCI business context |
-| [`docs/02-as-is-architecture.md`](docs/02-as-is-architecture.md) | Current landscape (hypothesis) |
-| [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | Extended to-be design notes |
-| [`docs/04-as-is-to-be-summary.md`](docs/04-as-is-to-be-summary.md) | One-page comparison |
-| [`docs/06-qdrant-vector-db-and-knowledge-graphs.md`](docs/06-qdrant-vector-db-and-knowledge-graphs.md) | Vector / GraphRAG deep dive |
-| [`docs/07-mlops-llm-evaluation.md`](docs/07-mlops-llm-evaluation.md) | MLOps / LLM eval framework |
+| [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | To-be design notes |
 | [`samples/proposed/`](samples/proposed/) | Reference pipeline code |
 
 ---
@@ -195,16 +231,14 @@ flowchart LR
 | Qdrant sync | [`samples/proposed/qdrant_card_upsert.py`](samples/proposed/qdrant_card_upsert.py) |
 | RAG chunker | [`samples/proposed/rag_card_chunker.py`](samples/proposed/rag_card_chunker.py) |
 
-Pipeline diagrams & sequence: [`samples/README.md`](samples/README.md)
-
 ---
 
 ## Sources
 
 - [plugilo.com](https://www.plugilo.com) · [DCI group](https://dci.de/)
 - [DCI FY2025 EQS](https://www.eqs-news.com/news/media/dci-database-for-commerce-and-industry-ag-dci-ag-veroffentlicht-geschaftszahlen-2025/8b04e0d9-22dd-46fe-adec-bad3b7d00638_de)
-- Product screenshots: bundled under [`docs/assets/product/`](docs/assets/product/) — see [`docs/assets/README.md`](docs/assets/README.md)
+- Product screenshots: [`docs/assets/product/`](docs/assets/product/)
 
 ---
 
-*Will Tran — Data Lead Technical Assessment · May 2026*
+*plugilo data platform case study · May 2026*

@@ -4,12 +4,16 @@
 
 **Horizon:** 12–18 tháng · **Phased:** 0–90d foundation → 6m hardening → 12m AI-scale
 
-**Executive deep dive (EN, screenshots + why per step):** [`09-proposed-solution-deep-dive.md`](09-proposed-solution-deep-dive.md)  
-**Static diagrams (GitHub-safe SVG):** [`assets/data-platform-8-steps.svg`](assets/data-platform-8-steps.svg) · [`assets/card-change-propagation.svg`](assets/card-change-propagation.svg)
+**Deep dive:** [`09-proposed-solution-deep-dive.md`](09-proposed-solution-deep-dive.md)
 
-<p align="center">
-  <img src="assets/data-platform-8-steps.svg" alt="Proposed eight-step pipeline" width="800"/>
-</p>
+```mermaid
+flowchart LR
+    BR["Bronze"] --> SV["Silver"] --> PG["PostgreSQL"]
+    SV --> KF["Kafka"]
+    KF --> ES["Elasticsearch"]
+    KF --> QD["Qdrant"]
+    SV --> GD["Gold"]
+```
 
 ---
 
@@ -276,7 +280,7 @@ Chi tiết 90 ngày: [`assessment/architecture-document.md`](../assessment/archi
 
 | Role | Responsibility |
 |------|----------------|
-| **Data Leader (you)** | Strategy, architecture, prioritization, hands-on critical paths |
+| **Data platform lead** | Strategy, architecture, prioritization, hands-on critical paths |
 | **DE x2–4** | Pipelines, IaC, on-call rotation |
 | **DA x1** | Partner KPI marts, BI |
 | **DS x1** | RAG eval, ranking features (dotted to AI) |
@@ -298,4 +302,4 @@ Chi tiết 90 ngày: [`assessment/architecture-document.md`](../assessment/archi
 |------|---------|
 | [`04-as-is-to-be-summary.md`](04-as-is-to-be-summary.md) | 1-page compare + talking points |
 | [`../samples/proposed/card_pipeline_sample.py`](../samples/proposed/card_pipeline_sample.py) | Silver upsert + ES bulk |
-| [`../assessment/architecture-document.md`](../assessment/architecture-document.md) | Data Lead assessment — full architecture |
+| [`../assessment/architecture-document.md`](../assessment/architecture-document.md) | Full architecture |

@@ -9,8 +9,6 @@
   <circle cx="820" cy="48" r="72" fill="#7c3aed" opacity="0.25"/>
   <circle cx="880" cy="120" r="48" fill="#a78bfa" opacity="0.2"/>
   <text x="48" y="72" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="700" fill="#f5f3ff">plugilo</text>
-  <text x="48" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#c4b5fd">Data Platform · Cards · Stacks · Verified sources</text>
-  <text x="48" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#a78bfa">CF1 + OEM feeds ’ Bronze ’ Silver Card ’ Kafka ’ Search + AI</text>
-  <rect x="48" y="162" width="120" height="24" rx="12" fill="#7c3aed"/>
-  <text x="108" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#fff">Data Lead Assessment</text>
+  <text x="48" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#c4b5fd">Data Platform - Cards - Stacks - Verified sources</text>
+  <text x="48" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#a78bfa">CF1 + OEM feeds - Bronze - Silver Card - Kafka - Search + AI</text>
 </svg>

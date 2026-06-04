@@ -1,29 +1,24 @@
-# Proposed solution — deep dive (CTO / Product / Ops)
+# Proposed solution — deep dive
 
-**Audience:** Anh Bui (CTO), Tri Nguyen (Product), Quan Pham (Hanoi ops), engineering leads.  
-**Goal:** Explain *what* we build and *why each step exists* — scannable in under 10 minutes on GitHub.
+Explain *what* we build and *why each step exists* — scannable on GitHub (Mermaid + bundled product images).
 
-> Screenshots are **bundled locally** from [plugilo.com](https://www.plugilo.com) (May 2026) so GitHub renders reliably. Architecture diagrams are **SVG** (ByteByteGo-style, no CDN).
+> Product screenshots from [plugilo.com](https://www.plugilo.com), stored locally for reliable GitHub rendering.
 
 ---
 
-## 1. plugilo product → data platform (one picture)
-
-<p align="center">
-  <img src="assets/plugilo-hero-banner.svg" alt="plugilo data platform banner" width="720"/>
-</p>
+## 1. plugilo product → data platform
 
 | plugilo.com (user) | Data platform (backend) | Why it matters |
 |--------------------|-------------------------|----------------|
-| **Find it** — discover product/content on web or app | **Bronze** ingest (CF1 files + partner API/webhook) | Every Card traceable to raw source — supports *verified source* promise |
-| **plug it** — save as Card in one click | **Silver** Card model + **PostgreSQL** publish | One shape for app, search, and AI; no duplicate “CF1 copy vs app copy” |
-| **Stack it** — organise & share collections | App **Stacks** + **Gold** engagement marts | Product UX stays in app; analytics/RAG get curated exports |
-| **Cross-device** | **Redis** + PG replication path | Same Card on phone/desktop without stale cache |
-| **Shareable Stacks** | **Elasticsearch** + public read APIs | Fast share links; no account needed to *view* |
-| **Verified & AI-powered** | **content_hash** + **Qdrant** + eval harness | AI only cites Cards that passed contract + freshness SLO |
+| **Find it** | **Bronze** ingest (CF1 + partner API/webhook) | Every Card traceable to raw source — *verified source* |
+| **plug it** | **Silver** + **PostgreSQL** | One shape for app, search, AI |
+| **Stack it** | App **Stacks** + **Gold** marts | UX in app; analytics/RAG from Gold |
+| **Cross-device** | **Redis** + PG | Same Card everywhere, no stale cache |
+| **Shareable Stacks** | **Elasticsearch** + read APIs | Fast public Stack views |
+| **Verified & AI-powered** | **content_hash** + **Qdrant** + eval | AI cites only fresh, contracted Cards |
 
 <p align="center">
-  <img src="assets/product/hero-section.webp" alt="plugilo hero — Save anything, share with anyone" width="640"/>
+  <img src="assets/product/hero-section.webp" alt="plugilo hero" width="640"/>
 </p>
 
 ---
@@ -33,99 +28,149 @@
 ### Step 1 — Find it
 
 <p align="center">
-  <img src="assets/product/step-1-find.webp" alt="plugilo step 1 Find it" width="480"/>
+  <img src="assets/product/step-1-find.webp" alt="Find it" width="480"/>
 </p>
 
-**Platform step:** Bronze landing from OEM PIM, CF1 batch, marketplace feeds, and optional user capture events.  
-**Why:** Immutable raw store = audit for Prime partners, replay after schema change, GDPR proof of what we held.
+**Platform:** Bronze from OEM PIM, CF1 batch, marketplace feeds.  
+**Why:** Immutable raw = audit, replay, GDPR evidence.
 
 ### Step 2 — plug it (Card)
 
 <p align="center">
-  <img src="assets/product/step-2-plug.webp" alt="plugilo step 2 plug it" width="480"/>
+  <img src="assets/product/step-2-plug.webp" alt="plug it" width="480"/>
 </p>
 
-**Platform step:** JSON Schema contract → Silver normalisation → upsert `PRODUCT` + `VERSION_HISTORY` in PostgreSQL.  
-**Why:** Card is the commercial unit; versioning by `content_hash` lets us update search/AI only when content actually changed.
+**Platform:** Contract → Silver → `PRODUCT` + `VERSION_HISTORY` in PostgreSQL.  
+**Why:** Card is the unit of commerce; `content_hash` gates search/AI updates.
 
 ### Step 3 — Stack it
 
 <p align="center">
-  <img src="assets/product/step-3-stack.webp" alt="plugilo step 3 Stack it" width="480"/>
+  <img src="assets/product/step-3-stack.webp" alt="Stack it" width="480"/>
 </p>
 
-**Platform step:** Stacks remain app-layer; Gold marts (`mart_engagement`, partner KPIs) feed product analytics and newsletter/Prime reporting.  
-**Why:** Collections drive sharing and retention — data team measures *which Stacks convert*, not only raw SKUs.
+**Platform:** Stacks in app; Gold `mart_engagement` + partner KPIs.  
+**Why:** Measure which Stacks convert, not SKUs alone.
 
 ---
 
 ## 3. Differentiators → technical controls
 
-| Feature (plugilo.com) | Screenshot | Data control |
-|----------------------|------------|--------------|
-| Cross-device | ![Cross-device](assets/product/feature-cross-device.webp) | Redis hot cache + `card.updated` invalidation; PG SoT |
-| Shareable Stacks | ![Shareable](assets/product/feature-shareable.webp) | ES index for fast read; optional CDN on public Stack views |
-| Verified & AI-powered | ![Verified AI](assets/product/feature-verified-ai.webp) | `source_url` + `verified_owner_id` in contract; RAG blocked if P0 stale |
+| Feature | Screenshot | Data control |
+|---------|------------|--------------|
+| Cross-device | ![Cross-device](assets/product/feature-cross-device.webp) | Redis + `card.updated` invalidation |
+| Shareable Stacks | ![Shareable](assets/product/feature-shareable.webp) | ES index; optional CDN on public views |
+| Verified & AI | ![Verified AI](assets/product/feature-verified-ai.webp) | `source_url` + contract; block stale P0 in RAG |
 
 ---
 
-## 4. Eight-step pipeline (static visual)
+## 4. Eight-step pipeline
 
-<p align="center">
-  <img src="assets/data-platform-8-steps.svg" alt="Eight-step data platform pipeline" width="800"/>
-</p>
+```mermaid
+flowchart TB
+    subgraph row1["Ingest & publish"]
+        S1["1 Bronze<br/>CF1 + APIs"]
+        S2["2 Contract<br/>product-v1"]
+        S3["3 Silver<br/>dim_card SCD2"]
+        S4["4 PostgreSQL<br/>app SoT"]
+        S1 --> S2 --> S3 --> S4
+    end
+    subgraph row2["Fan-out & analytics"]
+        S5["5 Kafka<br/>card.updated"]
+        S6["6 ES + Qdrant<br/>same hash"]
+        S7["7 Gold<br/>KPI + RAG"]
+        S8["8 Governance<br/>GDPR + SLO"]
+        S4 --> S5 --> S6
+        S3 --> S7
+        S1 --> S8
+    end
+```
 
-| # | Step | What | Why (one line) | Outcome for plugilo |
-|---|------|------|----------------|---------------------|
-| ① | **Bronze ingest** | Land raw JSON/CSV/XML from CF1 + partners in S3 | **Audit & replay** — no “lost feed” disputes with OEMs | Legal/ops can reprocess any day |
-| ② | **Contract check** | `product-v1` schema + DQ (strict/weak) | **Verified source** — bad rows never silently become Cards | Brand trust on plugilo.com |
-| ③ | **Silver Card** | Conformed `dim_card` SCD2, quarantine table | **One truth shape** for app, BI, ML | End CF1 vs plugilo silo |
-| ④ | **PostgreSQL publish** | Upsert operational Card + version | **App stays fast** — evolutionary, no big-bang rewrite | CTO risk ↓ |
-| ⑤ | **Kafka `card.updated`** | Event per hash change | **Decouple** batch ETL from search/AI latency | P0 Prime &lt;1h achievable |
-| ⑥ | **ES + Qdrant sync** | Indexer + hash-gated embed | **Same `content_hash`** → search and AI never drift | Product can ship AI advisor safely |
-| ⑦ | **Gold marts** | Partner KPI, search quality, RAG export | **Revenue** — Prime renewal, embed attribution | Tri’s roadmap metrics |
-| ⑧ | **Governance** | Lineage, GDPR erasure, FinOps, SLO dashboards | **Enterprise OEM** + SOC 2 path | Quan’s ops + US deals |
+| # | Step | What | Why (one line) | Outcome |
+|---|------|------|----------------|---------|
+| ① | **Bronze** | Raw land in S3 | Audit & replay | Reprocess any feed |
+| ② | **Contract** | Schema + DQ | Verified source | Bad rows quarantined |
+| ③ | **Silver** | Unified Card | One truth shape | End CF1/app silo |
+| ④ | **PostgreSQL** | Operational publish | Evolutionary SoT | No app rewrite |
+| ⑤ | **Kafka** | `card.updated` | Decouple batch from search | P0 &lt;1h |
+| ⑥ | **ES + Qdrant** | Index + embed | Same `content_hash` | AI + search aligned |
+| ⑦ | **Gold** | Partner KPI, RAG export | Revenue analytics | Prime & embed ROI |
+| ⑧ | **Governance** | Lineage, erase, FinOps | Enterprise readiness | SOC 2 path |
+
+**Product mapping:**
+
+```mermaid
+flowchart LR
+    F["Find it<br/>Bronze"] --> P["plug it<br/>Silver + PG"] --> ST["Stack it<br/>Gold + app"]
+```
 
 ---
 
-## 5. Change propagation (one Card → four stores)
+## 5. Change propagation
 
-<p align="center">
-  <img src="assets/card-change-propagation.svg" alt="Card change propagation diagram" width="760"/>
-</p>
+```mermaid
+flowchart TB
+    CARD["Card<br/>content_hash"]
+    PG["PostgreSQL"]
+    KF["Kafka card.updated"]
+    ES["Elasticsearch"]
+    QD["Qdrant"]
+    RD["Redis"]
 
-**Why not write ES/Qdrant inside the Airflow DAG?**  
-Batch jobs would couple partner SLA to search rebuilds. Events let P0 webhooks refresh search in minutes while P2 daily feeds stay cheap.
+    CARD --> PG --> KF
+    KF --> ES
+    KF --> QD
+    KF --> RD
+```
 
-**Link to team narrative:** Solutions Architect work (Patrick Blanks — ~90% process time reduction) aligns with automating **CF1 → Card → cache invalidate** as a single orchestrated chain, not manual handoffs.
+**Why not index inside Airflow?** Batch SLA would block search. Events let P0 webhooks refresh in minutes; P2 stays nightly.
 
 ---
 
 ## 6. Why multiple databases
 
-<p align="center">
-  <img src="assets/multi-store-roles.svg" alt="Multi-store roles diagram" width="720"/>
-</p>
+```mermaid
+flowchart TB
+    classDef pg fill:#dbeafe,stroke:#2563eb
+    classDef mongo fill:#dcfce7,stroke:#16a34a
+    classDef es fill:#ffedd5,stroke:#ea580c
+    classDef qd fill:#f3e8ff,stroke:#9333ea
+    classDef redis fill:#fee2e2,stroke:#dc2626
+    classDef s3 fill:#fef9c3,stroke:#ca8a04
 
-| Store | Single job | If we dropped it |
-|-------|------------|------------------|
-| PostgreSQL | Transactional Cards, ACL, partners | App rewrite |
-| MongoDB | OEM-specific attribute blobs | PG migrations per partner |
-| Elasticsearch | Sub-second keyword + facets | Poor Stack/search UX |
-| Qdrant | Semantic retrieval for advisor | Generic LLM hallucination risk |
-| Redis | Hot path latency | Cross-device feels sluggish |
-| S3 Bronze | Cheap immutable history | No replay, weak GDPR posture |
+    PG["PostgreSQL"]:::pg
+    MONGO["MongoDB"]:::mongo
+    ES["Elasticsearch"]:::es
+    QD["Qdrant"]:::qd
+    REDIS["Redis"]:::redis
+    S3["S3 Bronze"]:::s3
 
-Full ERD: [`08-database-design.md`](08-database-design.md)
+    S3 --> PG
+    PG --> ES
+    PG --> QD
+    PG --> REDIS
+    PG -.-> MONGO
+```
+
+| Store | Job | If dropped |
+|-------|-----|------------|
+| PostgreSQL | Cards, ACL, partners | App rewrite |
+| MongoDB | OEM attribute blobs | PG schema churn per partner |
+| Elasticsearch | Keyword + facets | Weak search / Stacks |
+| Qdrant | Semantic / RAG | Ungrounded AI |
+| Redis | Hot latency | Sluggish cross-device |
+| S3 Bronze | Immutable history | No replay / weak GDPR |
+
+ERD: [`08-database-design.md`](08-database-design.md) · [`../assessment/schemas/README.md`](../assessment/schemas/README.md)
 
 ---
 
-## 7. CF1 + plugilo = one lineage (DCI group)
+## 7. CF1 + plugilo = one lineage
 
 ```mermaid
 flowchart LR
-    CF1["Content Factory 1<br/>feeds + QC"] --> BR["Bronze"]
-    OEM["Partner API / webhook"] --> BR
+    CF1["Content Factory 1"] --> BR["Bronze"]
+    OEM["Partner API"] --> BR
     BR --> SV["Silver Card"]
     SV --> PG["PostgreSQL"]
     SV --> KF["Kafka"]
@@ -133,47 +178,46 @@ flowchart LR
     KF --> QD["Qdrant"]
 ```
 
-**Why one Bronze path for CF1 and APIs:** Hanoi ops and US platform currently risk two truths. Unified ingest is the fastest way to scale Prime without doubling QC headcount.
+**Why one Bronze path:** Avoid two truths between ops feeds and the app. Scale Prime without doubling QC.
 
-**Talking point (EN, ~30s):**  
-> "CF1 prepares the data; plugilo distributes it as Cards. We land both in Bronze, publish once to PostgreSQL, and fan out on `card.updated` so search and AI stay on certified owner data."
+> CF1 prepares data; plugilo distributes Cards. Land once in Bronze, publish to PostgreSQL, fan out on `card.updated`.
 
 ---
 
-## 8. Freshness & tiers (product language)
+## 8. Freshness tiers
 
 | Tier | Who | SLO (source → ES/vector) | Why |
 |------|-----|--------------------------|-----|
-| **P0** | Prime Partnership (~€450/mo) | **&lt; 1 hour** | Paid promise: real-time product data on dealer sites |
-| **P1** | Standard B2B partners | **&lt; 6 hours** | Balance cost vs competitive catalogs |
-| **P2** | Long-tail / batch | **&lt; 24 hours** | FinOps — nightly DAG is enough |
+| **P0** | Prime (~€450/mo) | **&lt; 1 hour** | Paid real-time catalog promise |
+| **P1** | Standard B2B | **&lt; 6 hours** | Cost vs competitiveness |
+| **P2** | Long-tail batch | **&lt; 24 hours** | FinOps — nightly enough |
 
-Orchestration sample: [`../samples/proposed/airflow_card_freshness_dag.py`](../samples/proposed/airflow_card_freshness_dag.py)
+Sample: [`../samples/proposed/airflow_card_freshness_dag.py`](../samples/proposed/airflow_card_freshness_dag.py)
 
 ---
 
-## 9. Phased rollout (what leadership approves when)
+## 9. Phased rollout
 
 | Phase | Weeks | Deliverable | Why now |
 |-------|-------|-------------|---------|
-| **0** | 1–4 | Validate as-is, fix 1 flaky pipeline, SLO sign-off | De-risk before spend |
-| **1** | 2–4 mo | Bronze + contracts + Silver `dim_card` | Stops bad data entering Cards |
-| **2** | 5–8 mo | Kafka P0 path + ES incremental | Prime retention metric |
-| **3** | 9–12 mo | Qdrant prod + RAG eval ≥80% | Ship AI advisor with citations |
-| **4** | 12–18 mo | SOC 2 readiness, 50M scale test, −15% FinOps | Enterprise OEM pipeline |
+| **0** | 1–4 | As-is validation + SLO | De-risk spend |
+| **1** | 2–4 mo | Bronze + contracts + Silver | Stop bad Cards |
+| **2** | 5–8 mo | Kafka P0 + ES incremental | Prime retention |
+| **3** | 9–12 mo | Qdrant + RAG eval ≥80% | Safe AI advisor |
+| **4** | 12–18 mo | SOC 2 + 50M test + FinOps | Enterprise OEM |
 
-Detail: [`03-to-be-architecture.md`](03-to-be-architecture.md) · Assessment: [`../assessment/architecture-document.md`](../assessment/architecture-document.md)
+[`03-to-be-architecture.md`](03-to-be-architecture.md) · [`../assessment/architecture-document.md`](../assessment/architecture-document.md)
 
 ---
 
-## 10. Stakeholder cheat sheet
+## 10. Discovery topics (by concern area)
 
-| Role | Read first | Ask us in discovery |
-|------|------------|---------------------|
-| **CTO (Anh)** | §4–§6, evolutionary PG SoT | Current CDC? Kafka already? |
-| **Product (Tri)** | §2–§3, §8 SLOs | P0 SKU rules? Stack analytics events? |
-| **Hanoi ops (Quan)** | §7 CF1 path | CF1 file formats, QC handoff, SLA owners |
-| **AI / Solutions (Patrick)** | §5–§6, RAG samples | Existing vector store? Eval golden set? |
+| Area | Read first | Validate in discovery |
+|------|------------|----------------------|
+| **Platform / SoT** | §4–§6 | CDC today? Kafka in prod? |
+| **Product / SLO** | §2–§3, §8 | P0 SKU rules? Stack events? |
+| **Ops / CF1** | §7 | Feed formats, QC handoff, SLAs |
+| **AI / search** | §5–§6 | Vector store? RAG golden set? |
 
 ---
 
@@ -181,11 +225,11 @@ Detail: [`03-to-be-architecture.md`](03-to-be-architecture.md) · Assessment: [`
 
 | Artifact | Path |
 |----------|------|
-| Full architecture (assessment) | [`../assessment/architecture-document.md`](../assessment/architecture-document.md) |
-| Interactive scenario HTML | [`../assessment/scenarios/`](../assessment/scenarios/) |
-| Sample pipelines | [`../samples/proposed/`](../samples/proposed/) |
-| Asset attribution | [`assets/README.md`](assets/README.md) |
+| Architecture | [`../assessment/architecture-document.md`](../assessment/architecture-document.md) |
+| Scenarios (GitHub) | [`../assessment/scenarios/README.md`](../assessment/scenarios/README.md) |
+| Schemas (GitHub) | [`../assessment/schemas/README.md`](../assessment/schemas/README.md) |
+| Samples | [`../samples/proposed/`](../samples/proposed/) |
 
 ---
 
-*Will Tran — Data Lead Technical Assessment · May 2026*
+*plugilo data platform · May 2026*
