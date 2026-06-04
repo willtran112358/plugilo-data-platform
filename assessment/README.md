@@ -7,6 +7,8 @@ Designs the end-to-end data platform for plugilo's partner product/content inges
 
 ## Quick start
 
+**CTO / Product fast path:** [`../docs/09-proposed-solution-deep-dive.md`](../docs/09-proposed-solution-deep-dive.md) — plugilo.com screenshots, 8-step *why* table, stakeholder cheat sheet (bundled images + SVG, no CDN).
+
 | Deliverable | Location |
 |-------------|----------|
 | **Architecture document (6–10 pages)** | [`architecture-document.md`](architecture-document.md) |

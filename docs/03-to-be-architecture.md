@@ -4,6 +4,13 @@
 
 **Horizon:** 12–18 tháng · **Phased:** 0–90d foundation → 6m hardening → 12m AI-scale
 
+**Executive deep dive (EN, screenshots + why per step):** [`09-proposed-solution-deep-dive.md`](09-proposed-solution-deep-dive.md)  
+**Static diagrams (GitHub-safe SVG):** [`assets/data-platform-8-steps.svg`](assets/data-platform-8-steps.svg) · [`assets/card-change-propagation.svg`](assets/card-change-propagation.svg)
+
+<p align="center">
+  <img src="assets/data-platform-8-steps.svg" alt="Proposed eight-step pipeline" width="800"/>
+</p>
+
 ---
 
 ## 1. Target principles

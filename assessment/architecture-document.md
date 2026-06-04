@@ -19,6 +19,12 @@ plugilo is a global content infrastructure platform where partners push certifie
 
 The design is **evolutionary**: it preserves PostgreSQL as the operational system of record while adding a modern lake, event bus, and dual search — aligned with plugilo's verified-source value proposition and Content Factory 1 (CF1) operational feeds.
 
+**Visual executive brief:** [`../docs/09-proposed-solution-deep-dive.md`](../docs/09-proposed-solution-deep-dive.md) (product screenshots from plugilo.com + ByteByteGo-style SVG diagrams for GitHub).
+
+<p align="center">
+  <img src="../docs/assets/data-platform-8-steps.svg" alt="Eight-step pipeline overview" width="760"/>
+</p>
+
 ---
 
 ## 1. Business context & assumptions

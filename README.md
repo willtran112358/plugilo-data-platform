@@ -1,12 +1,47 @@
+<p align="center">
+  <img src="docs/assets/plugilo-hero-banner.svg" alt="plugilo — Data Platform Architecture" width="720"/>
+</p>
+
 # plugilo — Data Platform Architecture (Data Lead Assessment)
 
 **Technical assessment submission** for plugilo Data Lead role — scalable multi-tenant data platform for partner product/content ingestion, Cards, search, and AI downstream services.
 
 | Meta | Value |
 |------|-------|
-| **Product** | plugilo — Cards, Stacks, verified source content network |
+| **Product** | [plugilo.com](https://www.plugilo.com) — Cards, Stacks, verified source content network |
 | **Assessment** | Data Lead Technical Assessment (8–10h) |
 | **Stack (hypothesis)** | PostgreSQL, MongoDB, Redis, Elasticsearch, Qdrant, Kafka, S3 |
+
+<p align="center">
+  <img src="docs/assets/product/hero-section.webp" alt="plugilo product — Save anything, share with anyone" width="640"/>
+</p>
+
+> **For CTO / Product / Ops:** Start with [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) — product screenshots, static diagrams, and **why** for each pipeline step (GitHub-safe assets, no hotlinks).
+
+---
+
+## Proposed solution at a glance
+
+<p align="center">
+  <img src="docs/assets/data-platform-8-steps.svg" alt="Eight-step proposed data platform" width="800"/>
+</p>
+
+| # | Step | Why (one line) |
+|---|------|----------------|
+| ① | Bronze ingest | Audit & replay — CF1 + partners one path |
+| ② | Contract check | Verified source — bad data quarantined |
+| ③ | Silver Card | One Card shape for app, search, AI |
+| ④ | PostgreSQL | Evolutionary SoT — app stays fast |
+| ⑤ | Kafka `card.updated` | Async freshness — P0 &lt;1h without blocking batch |
+| ⑥ | ES + Qdrant | Same `content_hash` — search and AI do not drift |
+| ⑦ | Gold marts | Prime KPIs, embed attribution, RAG exports |
+| ⑧ | Governance | GDPR + SLO + FinOps for enterprise OEM |
+
+<p align="center">
+  <img src="docs/assets/card-change-propagation.svg" alt="Card change propagation" width="720"/>
+</p>
+
+Full narrative + plugilo.com journey mapping: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md)
 
 ---
 
@@ -22,7 +57,7 @@ All primary submission artifacts live in [`assessment/`](assessment/):
 | API specifications + OpenAPI | [`assessment/api-specifications.md`](assessment/api-specifications.md) |
 | Assessment README & assumptions | [`assessment/README.md`](assessment/README.md) |
 
-**View diagrams:** Open any `assessment/scenarios/*.html` file in a browser (mobile-friendly, colour-coded Mermaid).
+**View diagrams:** Open any `assessment/scenarios/*.html` file in a browser (mobile-friendly, colour-coded Mermaid). **GitHub-safe static visuals:** [`docs/assets/`](docs/assets/) (SVG + bundled product images).
 
 ---
 
@@ -48,7 +83,27 @@ flowchart LR
     KF --> QD["Qdrant"]
 ```
 
-Detail: [`assessment/architecture-document.md`](assessment/architecture-document.md)
+Detail: [`assessment/architecture-document.md`](assessment/architecture-document.md) · Deep dive: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md)
+
+---
+
+## Product → platform (plugilo.com)
+
+| User step | Platform layer |
+|-----------|----------------|
+| **Find it** | Bronze — CF1 files + partner APIs |
+| **plug it** | Silver Card + PostgreSQL |
+| **Stack it** | Stacks (app) + Gold engagement marts |
+
+<p align="center">
+  <img src="docs/assets/product/step-1-find.webp" alt="Find it" width="280"/>
+  <img src="docs/assets/product/step-2-plug.webp" alt="plug it" width="280"/>
+  <img src="docs/assets/product/step-3-stack.webp" alt="Stack it" width="280"/>
+</p>
+
+<p align="center">
+  <img src="docs/assets/multi-store-roles.svg" alt="Multi-store roles" width="700"/>
+</p>
 
 ---
 
@@ -96,8 +151,10 @@ Full ERD, partitioning & tenant isolation: [`docs/08-database-design.md`](docs/0
 
 | Path | Purpose |
 |------|---------|
+| [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) | **CTO/Product deep dive** — screenshots, why per step, stakeholder map |
+| [`docs/assets/`](docs/assets/) | SVG diagrams + plugilo.com product images (GitHub-safe) |
 | [`assessment/`](assessment/) | **Primary submission** — architecture doc, scenarios, API, schemas |
-| [`docs/08-database-design.md`](docs/08-database-design.md) | **Database design** — ERD, multi-store, partitioning (color Mermaid) |
+| [`docs/08-database-design.md`](docs/08-database-design.md) | Database design — ERD, multi-store, partitioning (color Mermaid) |
 | [`docs/01-business-context.md`](docs/01-business-context.md) | plugilo / DCI business context |
 | [`docs/02-as-is-architecture.md`](docs/02-as-is-architecture.md) | Current landscape (hypothesis) |
 | [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | Extended to-be design notes |
@@ -146,6 +203,7 @@ Pipeline diagrams & sequence: [`samples/README.md`](samples/README.md)
 
 - [plugilo.com](https://www.plugilo.com) · [DCI group](https://dci.de/)
 - [DCI FY2025 EQS](https://www.eqs-news.com/news/media/dci-database-for-commerce-and-industry-ag-dci-ag-veroffentlicht-geschaftszahlen-2025/8b04e0d9-22dd-46fe-adec-bad3b7d00638_de)
+- Product screenshots: bundled under [`docs/assets/product/`](docs/assets/product/) — see [`docs/assets/README.md`](docs/assets/README.md)
 
 ---
 

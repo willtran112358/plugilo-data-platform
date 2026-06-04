@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" role="img" aria-label="plugilo data platform eight steps">
+  <rect width="920" height="520" fill="#fafafa"/>
+  <text x="460" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1e1b4b">Proposed pipeline  what happens &amp; why (executive view)</text>
+  <!-- Row 1 -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="24" y="56" width="200" height="88" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="124" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">` Bronze ingest</text>
+    <text x="124" y="108" text-anchor="middle" font-size="11" fill="#7f1d1d">CF1 + partner APIs</text>
+    <text x="124" y="128" text-anchor="middle" font-size="10" fill="#450a0a">Why: replay &amp; audit</text>
+
+    <path d="M224 100 H248" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="248" y="56" width="200" height="88" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+    <text x="348" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">a Contract check</text>
+    <text x="348" y="108" text-anchor="middle" font-size="11" fill="#7c2d12">Schema v1 + DQ</text>
+    <text x="348" y="128" text-anchor="middle" font-size="10" fill="#431407">Why: verified source</text>
+
+    <path d="M448 100 H472" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="472" y="56" width="200" height="88" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="572" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#854d0e">b Silver Card</text>
+    <text x="572" y="108" text-anchor="middle" font-size="11" fill="#713f12">Unified product model</text>
+    <text x="572" y="128" text-anchor="middle" font-size="10" fill="#422006">Why: one truth shape</text>
+
+    <path d="M672 100 H696" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="696" y="56" width="200" height="88" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="796" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">c PostgreSQL</text>
+    <text x="796" y="108" text-anchor="middle" font-size="11" fill="#1e3a8a">App SoT · Cards</text>
+    <text x="796" y="128" text-anchor="middle" font-size="10" fill="#172554">Why: app stays fast</text>
+  </g>
+  <!-- connector down -->
+  <path d="M796 144 V168" stroke="#64748b" stroke-width="2"/>
+  <!-- Row 2 (reverse flow visually) -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="696" y="168" width="200" height="88" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="796" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">d Kafka event</text>
+    <text x="796" y="220" text-anchor="middle" font-size="11" fill="#312e81">card.updated</text>
+    <text x="796" y="240" text-anchor="middle" font-size="10" fill="#1e1b4b">Why: async freshness</text>
+
+    <path d="M696 212 H672" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="472" y="168" width="200" height="88" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+    <text x="572" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#6b21a8">e ES + Qdrant</text>
+    <text x="572" y="220" text-anchor="middle" font-size="11" fill="#581c87">Search + RAG</text>
+    <text x="572" y="240" text-anchor="middle" font-size="10" fill="#3b0764">Why: same content_hash</text>
+
+    <path d="M472 212 H448" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="248" y="168" width="200" height="88" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="348" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">f Gold marts</text>
+    <text x="348" y="220" text-anchor="middle" font-size="11" fill="#14532d">Partner KPI · RAG export</text>
+    <text x="348" y="240" text-anchor="middle" font-size="10" fill="#052e16">Why: Prime &amp; sales</text>
+
+    <path d="M248 212 H224" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="24" y="168" width="200" height="88" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+    <text x="124" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#9d174d">g Governance</text>
+    <text x="124" y="220" text-anchor="middle" font-size="11" fill="#831843">GDPR · SLO · FinOps</text>
+    <text x="124" y="240" text-anchor="middle" font-size="10" fill="#500724">Why: enterprise OEM</text>
+  </g>
+  <!-- Product mapping strip -->
+  <rect x="24" y="280" width="872" height="220" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="460" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#334155">plugilo.com user journey ’ platform layer</text>
+  <rect x="48" y="328" width="250" height="64" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="173" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#5b21b6">Find it</text>
+  <text x="173" y="372" text-anchor="middle" font-size="10" fill="#6d28d9">OEM feeds · web capture ’ Bronze</text>
+  <text x="318" y="360" font-size="18" fill="#94a3b8">’</text>
+  <rect x="338" y="328" width="250" height="64" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="463" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#5b21b6">plug it (Card)</text>
+  <text x="463" y="372" text-anchor="middle" font-size="10" fill="#6d28d9">Silver + PG · verified source_url</text>
+  <text x="608" y="360" font-size="18" fill="#94a3b8">’</text>
+  <rect x="628" y="328" width="250" height="64" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="753" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#5b21b6">Stack it</text>
+  <text x="753" y="372" text-anchor="middle" font-size="10" fill="#6d28d9">Stacks in app · Gold engagement marts</text>
+  <text x="460" y="430" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">Cross-device sync · Shareable Stacks · AI on certified data ’ steps ce + Redis cache</text>
+  <text x="460" y="478" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">SLO: P0 Prime &lt;1h · P1 &lt;6h · P2 &lt;24h (source ’ search/vector)</text>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+</svg>

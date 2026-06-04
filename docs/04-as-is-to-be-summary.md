@@ -2,6 +2,8 @@
 
 Dùng slide/phỏng vấn: **trái = hiện tại (giả định)**, **phải = đề xuất**.
 
+**EN executive brief + product screenshots:** [`09-proposed-solution-deep-dive.md`](09-proposed-solution-deep-dive.md)
+
 ---
 
 ## Side-by-side
