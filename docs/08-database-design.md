@@ -3,7 +3,7 @@
 > **Scope:** Multi-store schema for Cards/Products — PostgreSQL (SoT), MongoDB (flex attrs), Elasticsearch, Qdrant, Redis.  
 > Colorised Mermaid renders in GitHub / VS Code / Cursor.
 
-**Related:** [`assessment/architecture-document.md`](../assessment/architecture-document.md) §3 · [`assessment/schemas/product-v1.json`](../assessment/schemas/product-v1.json)
+**Related:** [`assessment/architecture-document.md`](../assessment/architecture-document.md) §3 · [`assessment/data-schemas.md`](../assessment/data-schemas.md)
 
 ---
 
@@ -263,8 +263,7 @@ stateDiagram-v2
 
 | File | Content |
 |------|---------|
-| [`assessment/scenarios/02-data-modeling-schema.md`](../assessment/scenarios/02-data-modeling-schema.md) | ERD scenario (GitHub Mermaid) |
-| [`assessment/schemas/README.md`](../assessment/schemas/README.md) | Schema hub on GitHub |
-| [`assessment/schemas/product-v1.json`](../assessment/schemas/product-v1.json) | Ingest JSON Schema |
+| [`assessment/data-schemas.md`](../assessment/data-schemas.md) | ERD + ingest JSON schema |
+| [`assessment/scenario-diagrams.md`](../assessment/scenario-diagrams.md) | Scenario 2 data modeling diagrams |
 | [`samples/proposed/dq_contract.sql`](../samples/proposed/dq_contract.sql) | SQL contract tests |
 | [`samples/proposed/mongodb_feed_attributes.py`](../samples/proposed/mongodb_feed_attributes.py) | MongoDB upsert sample |

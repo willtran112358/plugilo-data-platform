@@ -1,6 +1,6 @@
-# Schemas & ERD (view on GitHub)
+# Data schemas & ERD
 
-Entity model and ingest contract for plugilo **Cards** (products). Mermaid renders in GitHub; JSON schema is browsable as source.
+Entity model and ingest contract for plugilo **Cards** (products). ERD in Mermaid; full `product-v1` JSON schema included below.
 
 ---
 
@@ -65,7 +65,7 @@ erDiagram
     }
 ```
 
-**Full design** (partitioning, MongoDB, ES, Qdrant): [`../../docs/08-database-design.md`](../../docs/08-database-design.md)
+**Full design** (partitioning, MongoDB, ES, Qdrant): [`../docs/08-database-design.md`](../docs/08-database-design.md)
 
 ---
 
@@ -106,9 +106,7 @@ flowchart TB
 | `attributes` | no | OEM flex fields → MongoDB |
 | `delivery_id` | no | Webhook dedup |
 
-**Source file:** [`product-v1.json`](product-v1.json) — open on GitHub for syntax highlighting and blame.
-
-**Strict mode:** missing required fields → quarantine (see [Scenario 3](../scenarios/03-ingestion-pipeline.md)).
+**Strict mode:** missing required fields → quarantine (see [Scenario 3](scenario-diagrams.md#scenario-3)).
 
 ---
 
@@ -120,3 +118,85 @@ flowchart TB
 | Stack | `STACK` + `STACK_CARD` |
 | Partner / OEM | `PARTNER` |
 | Prime tier | `PARTNER.tier = P0` |
+
+---
+
+## Full JSON Schema (`product-v1`)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plugilo.com/schemas/product-v1.json",
+  "title": "ProductV1",
+  "description": "Unified plugilo product (Card) ingest contract — strict mode",
+  "type": "object",
+  "required": ["external_sku", "title", "source_url", "partner_id"],
+  "properties": {
+    "partner_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Tenant identifier — must match JWT scope"
+    },
+    "external_sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "card_type": {
+      "type": "string",
+      "enum": ["product", "article", "video", "event"],
+      "default": "product"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 500
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "verified_owner_id": {
+      "type": "string"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "default": "en"
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProductVariant"
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "delivery_id": {
+      "type": "string",
+      "description": "Webhook idempotency key"
+    }
+  },
+  "$defs": {
+    "ProductVariant": {
+      "type": "object",
+      "required": ["sku"],
+      "properties": {
+        "sku": { "type": "string" },
+        "locale": { "type": "string" },
+        "price": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "specs": { "type": "object" }
+      }
+    }
+  }
+}
+```

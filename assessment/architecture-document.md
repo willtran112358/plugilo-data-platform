@@ -187,7 +187,7 @@ erDiagram
 - **Schema evolution:** YAML contracts per partner; additive = weak (warn); breaking = strict (quarantine) + contract version bump  
 - **Multi-tenant isolation:** Row-level partner_id; JWT scope; enterprise option for dedicated MongoDB shard  
 
-Full JSON schemas: [`schemas/product-v1.json`](schemas/product-v1.json)
+Full JSON schemas: [`data-schemas.md`](data-schemas.md)
 
 ---
 
@@ -363,7 +363,7 @@ flowchart LR
 
 ## 9. API definitions
 
-Internal Data Access APIs (REST, JSON). Full spec: [`api-specifications.md`](api-specifications.md) · OpenAPI: [`openapi.yaml`](openapi.yaml)
+Internal Data Access APIs (REST, JSON). Full spec + OpenAPI: [`api-specifications.md`](api-specifications.md)
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
@@ -423,12 +423,7 @@ gantt
 
 | Artifact | Location |
 |----------|----------|
-| Scenario 1 — Architecture | [`scenarios/01-end-to-end-architecture.html`](scenarios/01-end-to-end-architecture.html) |
-| Scenario 2 — Data modeling | [`scenarios/02-data-modeling-schema.html`](scenarios/02-data-modeling-schema.html) |
-| Scenario 3 — Ingestion | [`scenarios/03-ingestion-pipeline.html`](scenarios/03-ingestion-pipeline.html) |
-| Scenario 4 — Governance | [`scenarios/04-governance-quality.html`](scenarios/04-governance-quality.html) |
-| Scenario 5 — Scalability | [`scenarios/05-scalability-partitioning.html`](scenarios/05-scalability-partitioning.html) |
-| Scenario 6 — Sync | [`scenarios/06-sync-change-propagation.html`](scenarios/06-sync-change-propagation.html) |
+| Scenarios 1–6 | [`scenario-diagrams.md`](scenario-diagrams.md) |
 | API specifications | [`api-specifications.md`](api-specifications.md) |
 | Sample pipelines | [`../samples/proposed/`](../samples/proposed/) |
 

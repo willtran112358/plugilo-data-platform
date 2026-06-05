@@ -161,7 +161,7 @@ flowchart TB
 | Redis | Hot latency | Sluggish cross-device |
 | S3 Bronze | Immutable history | No replay / weak GDPR |
 
-ERD: [`08-database-design.md`](08-database-design.md) · [`../assessment/schemas/README.md`](../assessment/schemas/README.md)
+ERD: [`08-database-design.md`](08-database-design.md) · [`../assessment/data-schemas.md`](../assessment/data-schemas.md)
 
 ---
 
@@ -226,8 +226,8 @@ Sample: [`../samples/proposed/airflow_card_freshness_dag.py`](../samples/propose
 | Artifact | Path |
 |----------|------|
 | Architecture | [`../assessment/architecture-document.md`](../assessment/architecture-document.md) |
-| Scenarios (GitHub) | [`../assessment/scenarios/README.md`](../assessment/scenarios/README.md) |
-| Schemas (GitHub) | [`../assessment/schemas/README.md`](../assessment/schemas/README.md) |
+| Scenario diagrams | [`../assessment/scenario-diagrams.md`](../assessment/scenario-diagrams.md) |
+| Data schemas | [`../assessment/data-schemas.md`](../assessment/data-schemas.md) |
 | Samples | [`../samples/proposed/`](../samples/proposed/) |
 
 ---

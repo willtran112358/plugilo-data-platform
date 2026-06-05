@@ -72,12 +72,10 @@ Full narrative: [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solu
 | Deliverable | Link |
 |-------------|------|
 | Architecture document | [`assessment/architecture-document.md`](assessment/architecture-document.md) |
-| **6 scenario diagrams (GitHub Mermaid)** | [`assessment/scenarios/README.md`](assessment/scenarios/README.md) |
-| **ERD / JSON schemas (GitHub)** | [`assessment/schemas/README.md`](assessment/schemas/README.md) |
+| 6 scenario diagrams | [`assessment/scenario-diagrams.md`](assessment/scenario-diagrams.md) |
+| ERD / JSON schemas | [`assessment/data-schemas.md`](assessment/data-schemas.md) |
 | API specifications + OpenAPI | [`assessment/api-specifications.md`](assessment/api-specifications.md) |
 | Assumptions | [`assessment/README.md`](assessment/README.md) |
-
-Optional: open `assessment/scenarios/*.html` locally for colour-themed Mermaid (CDN).
 
 ---
 
@@ -182,7 +180,7 @@ flowchart TB
     PG -.-> MONGO
 ```
 
-Full ERD: [`docs/08-database-design.md`](docs/08-database-design.md) · [`assessment/schemas/README.md`](assessment/schemas/README.md)
+Full ERD: [`docs/08-database-design.md`](docs/08-database-design.md) · [`assessment/data-schemas.md`](assessment/data-schemas.md)
 
 ---
 
@@ -192,8 +190,8 @@ Full ERD: [`docs/08-database-design.md`](docs/08-database-design.md) · [`assess
 |------|---------|
 | [`docs/09-proposed-solution-deep-dive.md`](docs/09-proposed-solution-deep-dive.md) | Product journey + why per pipeline step |
 | [`docs/assets/`](docs/assets/) | Product screenshots + reference SVGs |
-| [`assessment/scenarios/`](assessment/scenarios/) | **6 scenarios — Markdown + Mermaid on GitHub** |
-| [`assessment/schemas/`](assessment/schemas/) | **ERD + product-v1.json on GitHub** |
+| [`assessment/scenario-diagrams.md`](assessment/scenario-diagrams.md) | All 6 scenarios in one file (Mermaid) |
+| [`assessment/data-schemas.md`](assessment/data-schemas.md) | ERD + product-v1 JSON schema |
 | [`docs/08-database-design.md`](docs/08-database-design.md) | Full database design |
 | [`docs/01-business-context.md`](docs/01-business-context.md) | plugilo / DCI business context |
 | [`docs/03-to-be-architecture.md`](docs/03-to-be-architecture.md) | To-be design notes |
